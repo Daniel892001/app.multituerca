@@ -1,0 +1,143 @@
+<ion-header [translucent]="true">
+  <ion-toolbar class="custom-toolbar">
+    <ion-title>Buscar Repuestos</ion-title>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content [fullscreen]="true">
+  <!-- Barra de búsqueda principal -->
+  <div class="search-section">
+    <ion-searchbar 
+      [(ngModel)]="searchTerm"
+      (ionInput)="onSearchInput($event)"
+      (ionClear)="searchResults = []; hasSearched = false"
+      (keyup.enter)="performSearch()"
+      placeholder="Buscar por nombre, marca, código..."
+      class="main-searchbar"
+      show-clear-button="focus">
+    </ion-searchbar>
+    
+    <!-- Botones de escáner -->
+    <div class="scanner-buttons">
+      <ion-button fill="outline" size="small" (click)="scanBarcode()">
+        <ion-icon name="barcode" slot="start"></ion-icon>
+        Código de Barras
+      </ion-button>
+      <ion-button fill="outline" size="small" (click)="scanQRCode()">
+        <ion-icon name="qr-code" slot="start"></ion-icon>
+        Código QR
+      </ion-button>
+    </div>
+  </div>
+
+  <!-- Búsquedas recientes -->
+  <div *ngIf="!hasSearched && recentSearches.length > 0" class="recent-searches">
+    <div class="section-header">
+      <h3>Búsquedas recientes</h3>
+      <ion-button fill="clear" size="small" (click)="clearRecentSearches()">
+        Limpiar
+      </ion-button>
+    </div>
+    <div class="recent-chips">
+      <ion-chip 
+        *ngFor="let term of recentSearches" 
+        (click)="searchFromRecent(term)"
+        class="recent-chip">
+        <ion-icon name="time" slot="start"></ion-icon>
+        <ion-label>{{ term }}</ion-label>
+      </ion-chip>
+    </div>
+  </div>
+
+  <!-- Sugerencias de búsqueda -->
+  <div *ngIf="!hasSearched" class="search-suggestions">
+    <h3>Búsquedas populares</h3>
+    <div class="suggestion-chips">
+      <ion-chip (click)="searchFromRecent('filtro aceite')" class="suggestion-chip">
+        <ion-label>Filtro de aceite</ion-label>
+      </ion-chip>
+      <ion-chip (click)="searchFromRecent('pastillas freno')" class="suggestion-chip">
+        <ion-label>Pastillas de freno</ion-label>
+      </ion-chip>
+      <ion-chip (click)="searchFromRecent('amortiguadores')" class="suggestion-chip">
+        <ion-label>Amortiguadores</ion-label>
+      </ion-chip>
+      <ion-chip (click)="searchFromRecent('bujias')" class="suggestion-chip">
+        <ion-label>Bujías</ion-label>
+      </ion-chip>
+    </div>
+  </div>
+
+  <!-- Resultados de búsqueda -->
+  <div *ngIf="hasSearched" class="search-results">
+    <div class="results-header">
+      <h3>Resultados para "{{ searchTerm }}"</h3>
+      <span class="results-count">{{ searchResults.length }} productos</span>
+    </div>
+
+    <!-- Lista de productos encontrados -->
+    <div *ngIf="searchResults.length > 0" class="products-list">
+      <ion-card *ngFor="let product of searchResults" class="product-card" (click)="viewProduct(product.id)">
+        <ion-card-content>
+          <div class="product-row">
+            <div class="product-image">
+              <img [src]="product.images[0] || 'assets/images/placeholder.jpg'" [alt]="product.name">
+              <ion-badge *ngIf="product.stock < 10" color="warning" class="stock-badge">
+                Pocas unidades
+              </ion-badge>
+            </div>
+            <div class="product-info">
+              <h4 class="product-name">{{ product.name }}</h4>
+              <p class="product-details">
+                <span class="brand">{{ product.brand }}</span> - 
+                <span class="model">{{ product.vehicleModel }}</span>
+              </p>
+              <p class="product-code">Código: {{ product.partNumber }}</p>
+              <div class="product-meta">
+                <span class="category">{{ product.category }}</span>
+                <span class="stock" [class.low-stock]="product.stock < 10">
+                  Stock: {{ product.stock }}
+                </span>
+              </div>
+            </div>
+            <div class="product-price-action">
+              <div class="price">
+                <span class="currency">$</span>
+                <span class="amount">{{ product.price | number:'1.2-2' }}</span>
+              </div>
+              <ion-button 
+                fill="solid" 
+                size="small" 
+                color="primary"
+                (click)="addToCart(product, $event)">
+                Agregar
+              </ion-button>
+            </div>
+          </div>
+        </ion-card-content>
+      </ion-card>
+    </div>
+
+    <!-- Estado sin resultados -->
+    <div *ngIf="searchResults.length === 0 && !isSearching" class="no-results">
+      <ion-icon name="search" size="large"></ion-icon>
+      <h3>No se encontraron productos</h3>
+      <p>No hay productos que coincidan con "{{ searchTerm }}"</p>
+      <div class="suggestions">
+        <p><strong>Sugerencias:</strong></p>
+        <ul>
+          <li>Verifica la ortografía</li>
+          <li>Usa términos más generales</li>
+          <li>Prueba con el código del repuesto</li>
+          <li>Busca por marca del vehículo</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+
+  <!-- Estado de carga -->
+  <div *ngIf="isSearching" class="loading-state">
+    <ion-icon name="search" size="large"></ion-icon>
+    <p>Buscando productos...</p>
+  </div>
+</ion-content>

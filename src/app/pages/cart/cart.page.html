@@ -1,0 +1,138 @@
+<ion-header [translucent]="true">
+  <ion-toolbar class="custom-toolbar">
+    <ion-buttons slot="start">
+      <ion-back-button defaultHref="/tabs/home"></ion-back-button>
+    </ion-buttons>
+    <ion-title>Carrito de Compras</ion-title>
+    <ion-buttons slot="end" *ngIf="cartItems.length > 0">
+      <ion-button (click)="clearCart()">
+        <ion-icon name="trash" slot="icon-only"></ion-icon>
+      </ion-button>
+    </ion-buttons>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content [fullscreen]="true">
+  <!-- Carrito con productos -->
+  <div *ngIf="cartItems.length > 0">
+    <!-- Lista de productos -->
+    <ion-list class="cart-list">
+      <ion-item-sliding *ngFor="let item of cartItems">
+        <ion-item class="cart-item" (click)="viewProduct(item.product.id)">
+          <div class="item-content">
+            <div class="product-image">
+              <img [src]="item.product.images[0] || 'assets/images/placeholder.jpg'" 
+                   [alt]="item.product.name">
+            </div>
+            <div class="product-info">
+              <h3 class="product-name">{{ item.product.name }}</h3>
+              <p class="product-details">
+                {{ item.product.brand }} - {{ item.product.vehicleModel }}
+              </p>
+              <p class="product-code">Código: {{ item.product.partNumber }}</p>
+              <div class="price-quantity">
+                <span class="unit-price">${{ item.product.price | number:'1.2-2' }} c/u</span>
+                <div class="quantity-controls">
+                  <ion-button 
+                    fill="clear" 
+                    size="small" 
+                    (click)="decreaseQuantity(item); $event.stopPropagation()"
+                    [disabled]="item.quantity <= 1">
+                    <ion-icon name="remove" slot="icon-only"></ion-icon>
+                  </ion-button>
+                  <span class="quantity">{{ item.quantity }}</span>
+                  <ion-button 
+                    fill="clear" 
+                    size="small" 
+                    (click)="increaseQuantity(item); $event.stopPropagation()"
+                    [disabled]="item.quantity >= item.product.stock">
+                    <ion-icon name="add" slot="icon-only"></ion-icon>
+                  </ion-button>
+                </div>
+              </div>
+              <div class="item-total">
+                <strong>${{ getItemSubtotal(item) | number:'1.2-2' }}</strong>
+              </div>
+            </div>
+          </div>
+        </ion-item>
+        
+        <ion-item-options side="end">
+          <ion-item-option color="danger" (click)="removeItem(item.product.id)">
+            <ion-icon name="trash" slot="icon-only"></ion-icon>
+          </ion-item-option>
+        </ion-item-options>
+      </ion-item-sliding>
+    </ion-list>
+
+    <!-- Resumen del pedido -->
+    <ion-card class="order-summary">
+      <ion-card-content>
+        <h3 class="summary-title">Resumen del Pedido</h3>
+        
+        <div class="summary-row">
+          <span>Subtotal ({{ getTotalItems() }} productos)</span>
+          <span>${{ cartTotal | number:'1.2-2' }}</span>
+        </div>
+        
+        <div class="summary-row">
+          <span>Envío</span>
+          <span *ngIf="getShippingCost() === 0" class="free-shipping">GRATIS</span>
+          <span *ngIf="getShippingCost() > 0">${{ getShippingCost() | number:'1.2-2' }}</span>
+        </div>
+        
+        <div class="summary-row total-row">
+          <span><strong>Total</strong></span>
+          <span><strong>${{ getFinalTotal() | number:'1.2-2' }}</strong></span>
+        </div>
+        
+        <ion-note *ngIf="cartTotal < 100" class="shipping-note">
+          Agrega ${{ (100 - cartTotal) | number:'1.2-2' }} más para envío gratis
+        </ion-note>
+      </ion-card-content>
+    </ion-card>
+
+    <!-- Botones de acción -->
+    <div class="action-buttons">
+      <ion-button 
+        expand="block" 
+        fill="outline" 
+        size="large"
+        (click)="continueShopping()">
+        <ion-icon name="storefront" slot="start"></ion-icon>
+        Seguir Comprando
+      </ion-button>
+      
+      <ion-button 
+        expand="block" 
+        fill="solid" 
+        size="large" 
+        color="primary"
+        (click)="proceedToCheckout()">
+        <ion-icon name="checkoutOutline" slot="start"></ion-icon>
+        Proceder al Pago
+      </ion-button>
+    </div>
+  </div>
+
+  <!-- Carrito vacío -->
+  <div *ngIf="cartItems.length === 0" class="empty-cart">
+    <div class="empty-cart-content">
+      <ion-icon name="bag-check" size="large" class="empty-icon"></ion-icon>
+      <h2>Tu carrito está vacío</h2>
+      <p>Explora nuestro catálogo y encuentra los repuestos que necesitas</p>
+      
+      <div class="empty-cart-actions">
+        <ion-button 
+          expand="block" 
+          fill="solid" 
+          size="large" 
+          color="primary"
+          (click)="continueShopping()">
+          <ion-icon name="storefront" slot="start"></ion-icon>
+          Explorar Catálogo
+        </ion-button>
+      </div>
+    </div>
+  </div>
+</ion-content>

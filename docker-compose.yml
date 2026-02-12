@@ -1,0 +1,86 @@
+services:
+  # SQL Server Database
+  sqlserver:
+    image: mcr.microsoft.com/mssql/server:2022-latest
+    container_name: mundituerca-sqlserver
+    environment:
+      - ACCEPT_EULA=Y
+      - SA_PASSWORD=MundiTuerca2024!
+      - MSSQL_PID=Express
+    ports:
+      - "1433:1433"
+    volumes:
+      - sqlserver_data:/var/opt/mssql
+      - ./database:/docker-entrypoint-initdb.d
+      - ./database/init-scripts:/usr/src/app/init-scripts
+    networks:
+      - mundituerca-network
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD-SHELL", "/opt/mssql-tools/bin/sqlcmd -S localhost -U sa -P MundiTuerca2024! -Q 'SELECT 1'"]
+      interval: 30s
+      timeout: 10s
+      retries: 5
+      start_period: 60s
+
+  # Backend API
+  api:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+    container_name: mundituerca-api
+    environment:
+      - NODE_ENV=production
+      - PORT=3002
+      - DB_SERVER=sqlserver
+      - DB_PORT=1433
+      - DB_DATABASE=MundiTuercaDB
+      - DB_USER=sa
+      - DB_PASSWORD=MundiTuerca2024!
+      - JWT_SECRET=mundituerca_jwt_secret_key_2024_secure
+      - JWT_EXPIRES_IN=24h
+      - RATE_LIMIT_WINDOW_MS=900000
+      - RATE_LIMIT_MAX_REQUESTS=100
+    ports:
+      - "3002:3002"
+    depends_on:
+      sqlserver:
+        condition: service_healthy
+    networks:
+      - mundituerca-network
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:3002/health"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 40s
+
+  # Frontend Web App
+  frontend:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: mundituerca-frontend
+    ports:
+      - "80:80"
+    depends_on:
+      api:
+        condition: service_healthy
+    networks:
+      - mundituerca-network
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost/"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 30s
+
+volumes:
+  sqlserver_data:
+    driver: local
+
+networks:
+  mundituerca-network:
+    driver: bridge

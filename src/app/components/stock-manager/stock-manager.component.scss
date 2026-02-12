@@ -1,0 +1,146 @@
+.stock-manager {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  
+  .stock-display {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    
+    .stock-info {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      cursor: pointer;
+      padding: 4px 8px;
+      border-radius: 4px;
+      transition: background-color 0.2s ease;
+      
+      &:hover {
+        background-color: var(--ion-color-light);
+      }
+      
+      .stock-badge {
+        font-weight: bold;
+        min-width: 40px;
+        text-align: center;
+      }
+      
+      .stock-status {
+        font-size: 0.9em;
+        font-weight: 500;
+        
+        &.success {
+          color: var(--ion-color-success);
+        }
+        
+        &.warning {
+          color: var(--ion-color-warning);
+        }
+        
+        &.danger {
+          color: var(--ion-color-danger);
+        }
+      }
+      
+      .warning-icon {
+        font-size: 16px;
+        animation: pulse 2s infinite;
+      }
+    }
+    
+    .quick-actions {
+      display: flex;
+      gap: 4px;
+      
+      ion-button {
+        --padding-start: 8px;
+        --padding-end: 8px;
+        height: 32px;
+        
+        ion-icon {
+          font-size: 16px;
+        }
+      }
+    }
+  }
+  
+  .stock-edit {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    
+    ion-input {
+      flex: 1;
+      --background: var(--ion-color-light);
+      --border-radius: 4px;
+      --padding-start: 12px;
+      --padding-end: 12px;
+      max-width: 100px;
+    }
+    
+    .edit-actions {
+      display: flex;
+      gap: 4px;
+      
+      ion-button {
+        --padding-start: 8px;
+        --padding-end: 8px;
+        height: 32px;
+        
+        ion-icon {
+          font-size: 16px;
+        }
+      }
+    }
+  }
+  
+  .bulk-actions {
+    display: flex;
+    gap: 4px;
+    flex-wrap: wrap;
+    
+    ion-chip {
+      cursor: pointer;
+      font-size: 0.8em;
+      height: 24px;
+      
+      &:hover {
+        --background: var(--ion-color-primary-tint);
+      }
+    }
+  }
+}
+
+@keyframes pulse {
+  0% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.5;
+  }
+  100% {
+    opacity: 1;
+  }
+}
+
+// Responsive adjustments
+@media (max-width: 768px) {
+  .stock-manager {
+    .stock-display {
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 8px;
+      
+      .quick-actions {
+        align-self: flex-end;
+      }
+    }
+    
+    .bulk-actions {
+      justify-content: center;
+    }
+  }
+}

@@ -1,0 +1,54 @@
+<div class="editable-product-field">
+  <!-- Display Mode -->
+  <div *ngIf="!isEditing" class="display-mode" (click)="onStartEdit()">
+    <span class="value" [class.empty]="!value">
+      {{ getDisplayValue() || placeholder }}
+    </span>
+    <ion-icon 
+      name="create" 
+      class="edit-icon"
+      [class.loading]="loading">
+    </ion-icon>
+    <ion-spinner *ngIf="loading" name="crescent" class="loading-spinner"></ion-spinner>
+  </div>
+
+  <!-- Edit Mode -->
+  <div *ngIf="isEditing" class="edit-mode">
+    <div class="input-container">
+      <ion-input
+        [(ngModel)]="editValue"
+        [type]="getInputType()"
+        [placeholder]="placeholder"
+        [class.error]="!isValid"
+        (keydown)="onKeyPress($event)"
+        (ionInput)="onInput()"
+        [disabled]="loading">
+      </ion-input>
+      
+      <div *ngIf="validationError" class="error-message">
+        {{ validationError }}
+      </div>
+    </div>
+    
+    <div class="action-buttons">
+      <ion-button 
+        size="small" 
+        fill="clear" 
+        color="success"
+        [disabled]="!isValid || loading"
+        (click)="onSave()">
+        <ion-spinner *ngIf="loading" name="crescent"></ion-spinner>
+        <ion-icon *ngIf="!loading" name="checkmark"></ion-icon>
+      </ion-button>
+      
+      <ion-button 
+        size="small" 
+        fill="clear" 
+        color="medium"
+        [disabled]="loading"
+        (click)="onCancel()">
+        <ion-icon name="close"></ion-icon>
+      </ion-button>
+    </div>
+  </div>
+</div>

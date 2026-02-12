@@ -1,0 +1,247 @@
+<ion-header [translucent]="true">
+  <ion-toolbar class="custom-toolbar">
+    <ion-buttons slot="start">
+      <ion-button (click)="goBack()">
+        <ion-icon name="arrow-back" slot="icon-only"></ion-icon>
+      </ion-button>
+    </ion-buttons>
+    <ion-title>Detalle del Producto</ion-title>
+    <ion-buttons slot="end">
+      <ion-button (click)="shareProduct()">
+        <ion-icon name="share" slot="icon-only"></ion-icon>
+      </ion-button>
+    </ion-buttons>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content [fullscreen]="true" *ngIf="product">
+  <!-- Galería de imágenes -->
+  <div class="image-gallery">
+    <div class="main-image">
+      <img [src]="product.images[selectedImageIndex] || 'assets/images/placeholder.jpg'" [alt]="product.name">
+      <ion-button 
+        fill="clear" 
+        class="favorite-btn"
+        (click)="toggleFavorite()">
+        <ion-icon [name]="isFavorite ? 'heart' : 'heart-outline'" 
+                  [color]="isFavorite ? 'danger' : 'medium'"></ion-icon>
+      </ion-button>
+    </div>
+    <div class="image-thumbnails" *ngIf="product.images.length > 1">
+      <div *ngFor="let image of product.images; let i = index" 
+           class="thumbnail" 
+           [class.active]="i === selectedImageIndex"
+           (click)="selectImage(i)">
+        <img [src]="image" [alt]="product.name">
+      </div>
+    </div>
+  </div>
+
+  <!-- Información del producto -->
+  <div class="product-info">
+    <div class="product-header">
+      <!-- Editable Product Name for Admin -->
+      <div *ngIf="isAdmin() && isEditing" class="editable-name">
+        <app-editable-product-field
+          [value]="product.name"
+          [isEditing]="isEditingName"
+          [validation]="nameValidation"
+          [loading]="isSaving"
+          type="text"
+          label="Nombre del Producto"
+          (startEdit)="onStartEditName()"
+          (save)="onSaveName($event)"
+          (cancel)="onCancelEdit('name')">
+        </app-editable-product-field>
+      </div>
+      
+      <!-- Regular Product Name Display -->
+      <h1 *ngIf="!isAdmin() || !isEditing" class="product-name">{{ product.name }}</h1>
+      
+      <div class="product-meta">
+        <span class="brand">{{ product.brand }}</span>
+        <span class="separator">•</span>
+        <span class="part-number">{{ product.partNumber }}</span>
+      </div>
+    </div>
+
+    <!-- Precio y stock -->
+    <div class="price-stock-section">
+      <!-- Editable Price for Admin -->
+      <div *ngIf="isAdmin() && isEditing" class="editable-price">
+        <h3>Precio</h3>
+        <app-editable-product-field
+          [value]="product.price"
+          [isEditing]="isEditingPrice"
+          [validation]="priceValidation"
+          [loading]="isSaving"
+          type="currency"
+          label="Precio del Producto"
+          (startEdit)="onStartEditPrice()"
+          (save)="onSavePrice($event)"
+          (cancel)="onCancelEdit('price')">
+        </app-editable-product-field>
+      </div>
+      
+      <!-- Regular Price Display -->
+      <div *ngIf="!isAdmin() || !isEditing" class="price">
+        <span class="currency">$</span>
+        <span class="amount">{{ product.price | number:'1.2-2' }}</span>
+      </div>
+      
+      <!-- Editable Stock for Admin -->
+      <div *ngIf="isAdmin() && isEditing" class="editable-stock">
+        <h3>Stock</h3>
+        <app-editable-product-field
+          [value]="product.stock"
+          [isEditing]="isEditingStock"
+          [validation]="stockValidation"
+          [loading]="isSaving"
+          type="number"
+          label="Cantidad en Stock"
+          (startEdit)="onStartEditStock()"
+          (save)="onSaveStock($event)"
+          (cancel)="onCancelEdit('stock')">
+        </app-editable-product-field>
+      </div>
+      
+      <!-- Regular Stock Display -->
+      <ion-badge *ngIf="!isAdmin() || !isEditing" [color]="getStockStatus().color" class="stock-badge">
+        {{ getStockStatus().text }}
+      </ion-badge>
+    </div>
+
+    <!-- Compatibilidad -->
+    <ion-card class="compatibility-card">
+      <ion-card-content>
+        <div class="compatibility-header">
+          <ion-icon name="car" color="primary"></ion-icon>
+          <h3>Compatibilidad</h3>
+        </div>
+        <p class="compatibility-text">{{ getCompatibilityText() }}</p>
+      </ion-card-content>
+    </ion-card>
+
+    <!-- Descripción -->
+    <div class="description-section">
+      <h3>Descripción</h3>
+      <p>{{ product.description }}</p>
+    </div>
+
+    <!-- Especificaciones -->
+    <div class="specifications-section" *ngIf="product.specifications">
+      <h3>Especificaciones Técnicas</h3>
+      <ion-card>
+        <ion-card-content>
+          <div *ngFor="let spec of product.specifications | keyvalue" class="spec-item">
+            <span class="spec-label">{{ spec.key }}:</span>
+            <span class="spec-value">{{ spec.value }}</span>
+          </div>
+        </ion-card-content>
+      </ion-card>
+    </div>
+
+    <!-- Selector de cantidad -->
+    <div class="quantity-section">
+      <h3>Cantidad</h3>
+      <div class="quantity-selector">
+        <ion-button 
+          fill="outline" 
+          size="small" 
+          (click)="decreaseQuantity()"
+          [disabled]="quantity <= 1">
+          -
+        </ion-button>
+        <span class="quantity-display">{{ quantity }}</span>
+        <ion-button 
+          fill="outline" 
+          size="small" 
+          (click)="increaseQuantity()"
+          [disabled]="quantity >= product.stock">
+          +
+        </ion-button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Botones de acción fijos -->
+  <div class="action-buttons">
+    <!-- Botones para administradores -->
+    <div *ngIf="isAdmin()" class="admin-actions">
+      <!-- Edit Mode Controls -->
+      <div *ngIf="isEditing" class="edit-controls">
+        <ion-button 
+          expand="block" 
+          fill="solid" 
+          size="large" 
+          color="success"
+          [disabled]="!hasUnsavedChanges || isSaving"
+          (click)="saveChanges()">
+          <ion-icon name="checkmark" slot="start"></ion-icon>
+          Guardar Cambios
+        </ion-button>
+        <ion-button 
+          expand="block" 
+          fill="outline" 
+          size="large" 
+          color="medium"
+          [disabled]="isSaving"
+          (click)="cancelChanges()">
+          <ion-icon name="close" slot="start"></ion-icon>
+          Cancelar
+        </ion-button>
+      </div>
+      
+      <!-- Normal Edit Button -->
+      <ion-button 
+        *ngIf="!isEditing"
+        expand="block" 
+        fill="solid" 
+        size="large" 
+        color="warning"
+        (click)="editProduct()">
+        <ion-icon name="create" slot="start"></ion-icon>
+        Editar Producto
+      </ion-button>
+    </div>
+
+    <!-- Botones para usuarios regulares -->
+    <div *ngIf="!isAdmin()" class="customer-actions">
+      <ion-button 
+        expand="block" 
+        fill="outline" 
+        size="large"
+        (click)="addToCart()"
+        [disabled]="product.stock === 0">
+        <ion-icon name="cart" slot="start"></ion-icon>
+        Agregar al Carrito
+      </ion-button>
+      <ion-button 
+        expand="block" 
+        fill="solid" 
+        size="large" 
+        color="primary"
+        (click)="buyNow()"
+        [disabled]="product.stock === 0">
+        Comprar Ahora
+      </ion-button>
+    </div>
+  </div>
+
+  <!-- Toast para notificaciones -->
+  <ion-toast
+    [isOpen]="showToast"
+    [message]="toastMessage"
+    duration="2000"
+    position="bottom"
+    (didDismiss)="showToast = false">
+  </ion-toast>
+</ion-content>
+
+<!-- Estado de carga -->
+<ion-content *ngIf="!product" class="loading-content">
+  <div class="loading-state">
+    <ion-icon name="information" size="large"></ion-icon>
+    <h3>Cargando producto...</h3>
+  </div>
+</ion-content>

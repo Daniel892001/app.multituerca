@@ -1,0 +1,250 @@
+<ion-header>
+  <ion-toolbar color="primary">
+    <ion-title>{{ isEdit ? 'Editar Producto' : 'Agregar Producto' }}</ion-title>
+    <ion-buttons slot="end">
+      <ion-button fill="clear" (click)="dismiss()">
+        <ion-icon name="close"></ion-icon>
+      </ion-button>
+    </ion-buttons>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content class="ion-padding">
+  <form [formGroup]="productForm" (ngSubmit)="onSubmit()">
+    
+    <!-- Información Básica -->
+    <ion-card>
+      <ion-card-content>
+        <h3>
+          <ion-icon name="cube" color="primary"></ion-icon>
+          Información Básica
+        </h3>
+        
+        <ion-item>
+          <ion-label position="stacked">Nombre del Producto *</ion-label>
+          <ion-input 
+            formControlName="name" 
+            placeholder="Ej: Filtro de Aceite Toyota Corolla"
+            [class.ion-invalid]="productForm.get('name')?.invalid && productForm.get('name')?.touched">
+          </ion-input>
+          <div class="error-message" *ngIf="getFieldError('name')">
+            {{ getFieldError('name') }}
+          </div>
+        </ion-item>
+
+        <ion-item>
+          <ion-label position="stacked">Descripción *</ion-label>
+          <ion-textarea 
+            formControlName="description" 
+            placeholder="Descripción detallada del producto..."
+            rows="3"
+            [class.ion-invalid]="productForm.get('description')?.invalid && productForm.get('description')?.touched">
+          </ion-textarea>
+          <div class="error-message" *ngIf="getFieldError('description')">
+            {{ getFieldError('description') }}
+          </div>
+        </ion-item>
+
+        <ion-item>
+          <ion-label position="stacked">Código de Parte *</ion-label>
+          <ion-input 
+            formControlName="partNumber" 
+            placeholder="PRD-XXX-123456"
+            [class.ion-invalid]="productForm.get('partNumber')?.invalid && productForm.get('partNumber')?.touched">
+          </ion-input>
+          <div class="error-message" *ngIf="getFieldError('partNumber')">
+            {{ getFieldError('partNumber') }}
+          </div>
+        </ion-item>
+      </ion-card-content>
+    </ion-card>
+
+    <!-- Categoría y Marca -->
+    <ion-card>
+      <ion-card-content>
+        <h3>
+          <ion-icon name="business" color="primary"></ion-icon>
+          Categoría y Marca
+        </h3>
+        
+        <ion-item>
+          <ion-label position="stacked">Categoría *</ion-label>
+          <ion-select 
+            formControlName="category" 
+            placeholder="Selecciona una categoría"
+            interface="popover"
+            [class.ion-invalid]="productForm.get('category')?.invalid && productForm.get('category')?.touched">
+            <ion-select-option *ngFor="let category of categories" [value]="category.name">
+              {{ category.name }}
+            </ion-select-option>
+          </ion-select>
+          <div class="error-message" *ngIf="getFieldError('category')">
+            {{ getFieldError('category') }}
+          </div>
+        </ion-item>
+
+        <ion-item>
+          <ion-label position="stacked">Marca *</ion-label>
+          <ion-select 
+            formControlName="brand" 
+            placeholder="Selecciona una marca"
+            interface="popover"
+            [class.ion-invalid]="productForm.get('brand')?.invalid && productForm.get('brand')?.touched">
+            <ion-select-option *ngFor="let brand of brands" [value]="brand.name">
+              {{ brand.name }}
+            </ion-select-option>
+          </ion-select>
+          <div class="error-message" *ngIf="getFieldError('brand')">
+            {{ getFieldError('brand') }}
+          </div>
+        </ion-item>
+
+        <ion-item>
+          <ion-label position="stacked">Modelo de Vehículo *</ion-label>
+          <ion-input 
+            formControlName="vehicleModel" 
+            placeholder="Ej: Corolla, Civic, Focus"
+            [class.ion-invalid]="productForm.get('vehicleModel')?.invalid && productForm.get('vehicleModel')?.touched">
+          </ion-input>
+          <div class="error-message" *ngIf="getFieldError('vehicleModel')">
+            {{ getFieldError('vehicleModel') }}
+          </div>
+        </ion-item>
+
+        <ion-item>
+          <ion-label position="stacked">Año del Vehículo *</ion-label>
+          <ion-input 
+            formControlName="vehicleYear" 
+            placeholder="Ej: 2018-2023, 2020"
+            [class.ion-invalid]="productForm.get('vehicleYear')?.invalid && productForm.get('vehicleYear')?.touched">
+          </ion-input>
+          <div class="error-message" *ngIf="getFieldError('vehicleYear')">
+            {{ getFieldError('vehicleYear') }}
+          </div>
+        </ion-item>
+      </ion-card-content>
+    </ion-card>
+
+    <!-- Precios y Stock -->
+    <ion-card>
+      <ion-card-content>
+        <h3>
+          <ion-icon name="pricetag" color="primary"></ion-icon>
+          Precios y Stock
+        </h3>
+        
+        <ion-grid>
+          <ion-row>
+            <ion-col size="6">
+              <ion-item>
+                <ion-label position="stacked">Precio Regular *</ion-label>
+                <ion-input 
+                  formControlName="price" 
+                  type="number" 
+                  step="0.01"
+                  placeholder="0.00"
+                  [class.ion-invalid]="productForm.get('price')?.invalid && productForm.get('price')?.touched">
+                </ion-input>
+                <div class="error-message" *ngIf="getFieldError('price')">
+                  {{ getFieldError('price') }}
+                </div>
+              </ion-item>
+            </ion-col>
+            <ion-col size="6">
+              <ion-item>
+                <ion-label position="stacked">Stock Actual *</ion-label>
+                <ion-input 
+                  formControlName="stock" 
+                  type="number"
+                  placeholder="0"
+                  [class.ion-invalid]="productForm.get('stock')?.invalid && productForm.get('stock')?.touched">
+                </ion-input>
+                <div class="error-message" *ngIf="getFieldError('stock')">
+                  {{ getFieldError('stock') }}
+                </div>
+              </ion-item>
+            </ion-col>
+          </ion-row>
+        </ion-grid>
+      </ion-card-content>
+    </ion-card>
+
+    <!-- Imagen del Producto -->
+    <ion-card>
+      <ion-card-content>
+        <h3>
+          <ion-icon name="image" color="primary"></ion-icon>
+          Imagen del Producto
+        </h3>
+        
+        <div class="image-upload-section">
+          <input 
+            type="file" 
+            accept="image/*" 
+            (change)="onImageSelected($event)"
+            #fileInput
+            style="display: none;">
+          
+          <div class="image-preview" *ngIf="imagePreview">
+            <img [src]="imagePreview" alt="Preview">
+          </div>
+          
+          <ion-button 
+            fill="outline" 
+            color="primary"
+            (click)="fileInput.click()">
+            <ion-icon name="image" slot="start"></ion-icon>
+            {{ imagePreview ? 'Cambiar Imagen' : 'Seleccionar Imagen' }}
+          </ion-button>
+          
+          <p class="image-help-text">
+            Formatos soportados: JPG, PNG, GIF. Tamaño máximo: 2MB
+          </p>
+        </div>
+      </ion-card-content>
+    </ion-card>
+
+    <!-- Configuración -->
+    <ion-card>
+      <ion-card-content>
+        <h3>Configuración</h3>
+        
+        <ion-item>
+          <ion-checkbox formControlName="isActive"></ion-checkbox>
+          <ion-label class="ion-margin-start">Producto Activo</ion-label>
+        </ion-item>
+      </ion-card-content>
+    </ion-card>
+
+    <!-- Botones de Acción -->
+    <div class="action-buttons">
+      <ion-button 
+        expand="block" 
+        type="submit" 
+        color="primary"
+        [disabled]="isLoading">
+        <ion-spinner *ngIf="isLoading" name="crescent"></ion-spinner>
+        <ion-icon *ngIf="!isLoading" name="save" slot="start"></ion-icon>
+        {{ isLoading ? 'Guardando...' : (isEdit ? 'Actualizar Producto' : 'Crear Producto') }}
+      </ion-button>
+      
+      <ion-button 
+        expand="block" 
+        fill="outline" 
+        color="medium"
+        (click)="dismiss()"
+        [disabled]="isLoading">
+        Cancelar
+      </ion-button>
+    </div>
+  </form>
+
+  <!-- Toast para mensajes -->
+  <ion-toast
+    [isOpen]="showToast"
+    [message]="toastMessage"
+    [duration]="3000"
+    [color]="toastColor"
+    (didDismiss)="showToast = false">
+  </ion-toast>
+</ion-content>

@@ -1,0 +1,114 @@
+<ion-header [translucent]="true">
+  <ion-toolbar class="auth-toolbar">
+    <ion-title>Iniciar Sesión</ion-title>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content [fullscreen]="true" class="auth-content">
+  <div class="auth-container">
+    <!-- Logo y título -->
+    <div class="auth-header">
+      <div class="logo-container">
+        <ion-icon name="person" size="large" class="logo-icon"></ion-icon>
+      </div>
+      <h1>MundiTuerca</h1>
+      <p>Bienvenido de vuelta</p>
+    </div>
+
+    <!-- Formulario de login -->
+    <ion-card class="auth-card">
+      <ion-card-content>
+        <form (ngSubmit)="onLogin()">
+          <!-- Email -->
+          <ion-item class="auth-item">
+            <ion-icon name="mail" slot="start" class="input-icon"></ion-icon>
+            <ion-label position="stacked">Email</ion-label>
+            <ion-input
+              [(ngModel)]="email"
+              name="email"
+              type="email"
+              placeholder="tu@email.com"
+              required>
+            </ion-input>
+          </ion-item>
+
+          <!-- Contraseña -->
+          <ion-item class="auth-item">
+            <ion-icon name="lock-closed" slot="start" class="input-icon"></ion-icon>
+            <ion-label position="stacked">Contraseña</ion-label>
+            <ion-input
+              [(ngModel)]="password"
+              name="password"
+              [type]="showPassword ? 'text' : 'password'"
+              placeholder="Tu contraseña"
+              required>
+            </ion-input>
+            <ion-button 
+              fill="clear" 
+              slot="end" 
+              (click)="togglePasswordVisibility()"
+              class="password-toggle">
+              <ion-icon [name]="showPassword ? 'eye-off' : 'eye'" slot="icon-only"></ion-icon>
+            </ion-button>
+          </ion-item>
+
+          <!-- Recordarme y olvidé contraseña -->
+          <div class="auth-options">
+            <ion-checkbox [(ngModel)]="rememberMe" name="rememberMe"></ion-checkbox>
+            <ion-label class="remember-label">Recordarme</ion-label>
+            <ion-button fill="clear" size="small" (click)="forgotPassword()" class="forgot-password">
+              ¿Olvidaste tu contraseña?
+            </ion-button>
+          </div>
+
+          <!-- Botón de login -->
+          <ion-button 
+            expand="block" 
+            type="submit" 
+            size="large" 
+            class="login-button"
+            [disabled]="isLoading">
+            <ion-spinner *ngIf="isLoading" name="crescent" slot="start"></ion-spinner>
+            <span *ngIf="!isLoading">Iniciar Sesión</span>
+            <span *ngIf="isLoading">Iniciando...</span>
+            <ion-icon *ngIf="!isLoading" name="arrow-forward" slot="end"></ion-icon>
+          </ion-button>
+        </form>
+      </ion-card-content>
+    </ion-card>
+
+    <!-- Registro -->
+    <div class="auth-footer">
+      <ion-text>
+        ¿No tienes una cuenta? 
+        <ion-button fill="clear" size="small" (click)="goToRegister()" class="register-link">
+          Regístrate aquí
+        </ion-button>
+      </ion-text>
+    </div>
+
+    <!-- Datos de prueba (solo para demo) -->
+    <div class="demo-section">
+      <ion-text color="medium">
+        <p><strong>Datos de prueba:</strong></p>
+      </ion-text>
+      <div class="demo-buttons">
+        <ion-button fill="outline" size="small" (click)="fillDemoData()">
+          Usuario Demo
+        </ion-button>
+        <ion-button fill="outline" size="small" (click)="fillAdminData()">
+          Admin Demo
+        </ion-button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast para notificaciones -->
+  <ion-toast
+    [isOpen]="showToast"
+    [message]="toastMessage"
+    duration="3000"
+    position="bottom"
+    (didDismiss)="showToast = false">
+  </ion-toast>
+</ion-content>

@@ -1,0 +1,121 @@
+<ion-header [translucent]="true">
+  <ion-toolbar class="custom-toolbar">
+    <ion-title class="app-title">
+      <strong>MundiTuerca</strong>
+    </ion-title>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content [fullscreen]="true" class="home-content">
+  <!-- Header con búsqueda -->
+  <div class="search-section">
+    <ion-searchbar 
+      [(ngModel)]="searchTerm"
+      (ionInput)="onSearchChange($event)"
+      (ionClear)="searchTerm = ''"
+      (keyup.enter)="performSearch()"
+      placeholder="Buscar repuestos por nombre, marca o código..."
+      class="custom-searchbar">
+    </ion-searchbar>
+  </div>
+
+  <!-- Banner promocional -->
+  <ion-card class="promo-banner">
+    <ion-card-content>
+      <div class="promo-content">
+        <div class="promo-text">
+          <h2>¡Ofertas Especiales!</h2>
+          <p>Hasta 30% de descuento en filtros y frenos</p>
+          <ion-button fill="solid" size="small" color="primary">
+            Ver Ofertas
+          </ion-button>
+        </div>
+        <div class="promo-icon">
+          <ion-icon name="trending-up" size="large"></ion-icon>
+        </div>
+      </div>
+    </ion-card-content>
+  </ion-card>
+
+  <!-- Categorías principales -->
+  <div class="section">
+    <h3 class="section-title">Categorías</h3>
+    <ion-grid>
+      <ion-row>
+        <ion-col size="4" *ngFor="let category of categories">
+          <div class="category-card" (click)="navigateToCategory(category.id)">
+            <div class="category-icon">
+              <ion-icon [name]="category.icon" size="large"></ion-icon>
+            </div>
+            <ion-label class="category-name">{{ category.name }}</ion-label>
+          </div>
+        </ion-col>
+      </ion-row>
+    </ion-grid>
+  </div>
+
+  <!-- Productos destacados -->
+  <div class="section">
+    <div class="section-header">
+      <h3 class="section-title">Productos Destacados</h3>
+      <ion-button fill="clear" size="small" (click)="navigateToCategory('')">
+        Ver todos
+        <ion-icon name="chevron-forward" slot="end"></ion-icon>
+      </ion-button>
+    </div>
+    
+    <div class="products-scroll">
+      <ion-card *ngFor="let product of featuredProducts" class="product-card" (click)="viewProduct(product.id)">
+        <div class="product-image">
+          <img [src]="product.images[0] || 'assets/images/placeholder.svg'" [alt]="product.name">
+          <ion-badge *ngIf="product.stock < 10" color="warning" class="stock-badge">
+            Pocas unidades
+          </ion-badge>
+        </div>
+        <ion-card-content>
+          <h4 class="product-name">{{ product.name }}</h4>
+          <p class="product-brand">{{ product.brand }} - {{ product.vehicleModel }}</p>
+          <div class="product-footer">
+            <div class="price">
+              <span class="currency">$</span>
+              <span class="amount">{{ product.price | number:'1.2-2' }}</span>
+            </div>
+            <ion-button 
+              fill="solid" 
+              size="small" 
+              color="primary"
+              (click)="viewProduct(product.id, $event)">
+              Ver
+            </ion-button>
+          </div>
+        </ion-card-content>
+      </ion-card>
+    </div>
+  </div>
+
+  <!-- Información adicional -->
+  <div class="info-section">
+    <ion-grid>
+      <ion-row>
+        <ion-col size="6">
+          <div class="info-item">
+            <ion-icon name="car" color="primary"></ion-icon>
+            <div>
+              <h4>Repuestos Originales</h4>
+              <p>Garantía de calidad</p>
+            </div>
+          </div>
+        </ion-col>
+        <ion-col size="6">
+          <div class="info-item">
+            <ion-icon name="flash" color="primary"></ion-icon>
+            <div>
+              <h4>Entrega Rápida</h4>
+              <p>En 24-48 horas</p>
+            </div>
+          </div>
+        </ion-col>
+      </ion-row>
+    </ion-grid>
+  </div>
+</ion-content>

@@ -1,0 +1,55 @@
+<div class="editable-field">
+  <div *ngIf="!isEditing" class="display-mode" (click)="startEdit()">
+    <span class="value" [class.empty]="!value">
+      {{ getDisplayValue() || placeholder }}
+    </span>
+    <ion-icon 
+      *ngIf="!readonly" 
+      name="create" 
+      class="edit-icon">
+    </ion-icon>
+  </div>
+
+  <div *ngIf="isEditing" class="edit-mode">
+    <div class="input-container">
+      <ion-textarea
+        *ngIf="type === 'textarea'"
+        [(ngModel)]="editValue"
+        [placeholder]="placeholder"
+        [attr.maxlength]="maxlength"
+        (keydown)="onKeyPress($event)"
+        auto-grow="true"
+        rows="3">
+      </ion-textarea>
+      
+      <ion-input
+        *ngIf="type !== 'textarea'"
+        [(ngModel)]="editValue"
+        [type]="getInputType()"
+        [placeholder]="placeholder"
+        [attr.min]="min"
+        [attr.max]="max"
+        [attr.maxlength]="maxlength"
+        (keydown)="onKeyPress($event)">
+      </ion-input>
+    </div>
+    
+    <div class="action-buttons">
+      <ion-button 
+        size="small" 
+        fill="clear" 
+        color="success"
+        (click)="saveEdit()">
+        <ion-icon name="checkmark"></ion-icon>
+      </ion-button>
+      
+      <ion-button 
+        size="small" 
+        fill="clear" 
+        color="medium"
+        (click)="cancelEdit()">
+        <ion-icon name="close"></ion-icon>
+      </ion-button>
+    </div>
+  </div>
+</div>

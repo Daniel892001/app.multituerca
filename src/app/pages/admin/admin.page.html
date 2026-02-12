@@ -1,0 +1,707 @@
+<ion-header [translucent]="true">
+  <ion-toolbar color="primary">
+    <ion-title>Panel de Administrador</ion-title>
+    <ion-button slot="end" fill="clear" (click)="goBack()">
+      <ion-icon name="close"></ion-icon>
+    </ion-button>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content [fullscreen]="true">
+  <ion-refresher slot="fixed" (ionRefresh)="doRefresh($event)">
+    <ion-refresher-content></ion-refresher-content>
+  </ion-refresher>
+
+  <!-- Segmentos -->
+  <ion-segment 
+    [(ngModel)]="selectedSegment" 
+    (ionChange)="onSegmentChange($event)"
+    class="segment-container">
+    <ion-segment-button value="requests">
+      <ion-label>Solicitudes</ion-label>
+      <ion-badge *ngIf="pendingRequests.length > 0" color="danger">
+        {{ pendingRequests.length }}
+      </ion-badge>
+    </ion-segment-button>
+    <ion-segment-button value="products">
+      <ion-label>Productos</ion-label>
+    </ion-segment-button>
+    <ion-segment-button value="users">
+      <ion-label>Usuarios</ion-label>
+    </ion-segment-button>
+    <ion-segment-button value="stats">
+      <ion-label>Estadísticas</ion-label>
+    </ion-segment-button>
+  </ion-segment>
+
+  <!-- Loading Spinner -->
+  <div *ngIf="loading" class="loading-container">
+    <ion-spinner name="crescent"></ion-spinner>
+    <p>Cargando datos...</p>
+  </div>
+
+  <!-- Solicitudes Pendientes -->
+  <div *ngIf="selectedSegment === 'requests' && !loading">
+    <ion-card *ngIf="pendingRequests.length === 0" class="empty-state">
+      <ion-card-content class="text-center">
+        <ion-icon name="checkmark" size="large" color="success"></ion-icon>
+        <h2>¡Todo al día!</h2>
+        <p>No hay solicitudes pendientes de revisión.</p>
+      </ion-card-content>
+    </ion-card>
+
+    <ion-card *ngFor="let request of pendingRequests" class="request-card">
+      <ion-card-header>
+        <ion-card-title>
+          {{ request.Nombre }} {{ request.Apellido }}
+          <ion-chip [color]="getRoleColor(request.RequestedRole)">
+            {{ getRoleDisplayName(request.RequestedRole) }}
+          </ion-chip>
+        </ion-card-title>
+      </ion-card-header>
+      
+      <ion-card-content>
+        <ion-list lines="none">
+          <ion-item>
+            <ion-icon name="mail" slot="start" color="primary"></ion-icon>
+            <ion-label>
+              <h3>Email</h3>
+              <p>{{ request.Email }}</p>
+            </ion-label>
+          </ion-item>
+          
+          <ion-item *ngIf="request.Telefono">
+            <ion-icon name="call" slot="start" color="primary"></ion-icon>
+            <ion-label>
+              <h3>Teléfono</h3>
+              <p>{{ request.Telefono }}</p>
+            </ion-label>
+          </ion-item>
+          
+          <ion-item *ngIf="request.Direccion">
+            <ion-icon name="business" slot="start" color="primary"></ion-icon>
+            <ion-label>
+              <h3>Dirección</h3>
+              <p>{{ request.Direccion }}</p>
+            </ion-label>
+          </ion-item>
+          
+          <ion-item>
+            <ion-icon name="time" slot="start" color="medium"></ion-icon>
+            <ion-label>
+              <h3>Fecha de solicitud</h3>
+              <p>{{ formatDate(request.RequestedAt) }}</p>
+            </ion-label>
+          </ion-item>
+          
+          <ion-item *ngIf="request.Justification && request.RequestedRole === 'empleado'">
+            <ion-icon name="eye" slot="start" color="warning"></ion-icon>
+            <ion-label>
+              <h3>Justificación</h3>
+              <p>{{ request.Justification }}</p>
+            </ion-label>
+          </ion-item>
+        </ion-list>
+        
+        <ion-grid class="action-buttons">
+          <ion-row>
+            <ion-col size="6">
+              <ion-button 
+                expand="block" 
+                color="success" 
+                (click)="confirmAction(request, 'approve')">
+                <ion-icon name="checkmark" slot="start"></ion-icon>
+                Aprobar
+              </ion-button>
+            </ion-col>
+            <ion-col size="6">
+              <ion-button 
+                expand="block" 
+                color="danger" 
+                fill="outline"
+                (click)="confirmAction(request, 'reject')">
+                <ion-icon name="close" slot="start"></ion-icon>
+                Rechazar
+              </ion-button>
+            </ion-col>
+          </ion-row>
+        </ion-grid>
+      </ion-card-content>
+    </ion-card>
+  </div>
+
+  <!-- Estadísticas del Sistema -->
+  <div *ngIf="selectedSegment === 'stats' && !loading && systemStats">
+    <!-- Estadísticas de Usuarios -->
+    <ion-card>
+      <ion-card-header>
+        <ion-card-title>
+          <ion-icon name="people" color="primary"></ion-icon>
+          Usuarios del Sistema
+        </ion-card-title>
+      </ion-card-header>
+      <ion-card-content>
+        <ion-grid>
+          <ion-row>
+            <ion-col size="4" class="text-center">
+              <h2 color="primary">{{ systemStats.users.total }}</h2>
+              <p>Total</p>
+            </ion-col>
+            <ion-col size="4" class="text-center">
+              <h2 color="success">{{ systemStats.users.active }}</h2>
+              <p>Activos</p>
+            </ion-col>
+            <ion-col size="4" class="text-center">
+              <h2 color="warning">{{ systemStats.users.pending_role }}</h2>
+              <p>Pendientes</p>
+            </ion-col>
+          </ion-row>
+        </ion-grid>
+      </ion-card-content>
+    </ion-card>
+
+    <!-- Estadísticas de Solicitudes -->
+    <ion-card>
+      <ion-card-header>
+        <ion-card-title>
+          <ion-icon name="statsChart" color="primary"></ion-icon>
+          Solicitudes de Registro
+        </ion-card-title>
+      </ion-card-header>
+      <ion-card-content>
+        <ion-grid>
+          <ion-row>
+            <ion-col size="4" class="text-center">
+              <h2 color="warning">{{ systemStats.requests.pending }}</h2>
+              <p>Pendientes</p>
+            </ion-col>
+            <ion-col size="4" class="text-center">
+              <h2 color="success">{{ systemStats.requests.approved }}</h2>
+              <p>Aprobadas</p>
+            </ion-col>
+            <ion-col size="4" class="text-center">
+              <h2 color="danger">{{ systemStats.requests.rejected }}</h2>
+              <p>Rechazadas</p>
+            </ion-col>
+          </ion-row>
+        </ion-grid>
+      </ion-card-content>
+    </ion-card>
+
+    <!-- Distribución por Roles -->
+    <ion-card>
+      <ion-card-header>
+        <ion-card-title>
+          <ion-icon name="person" color="primary"></ion-icon>
+          Distribución por Roles
+        </ion-card-title>
+      </ion-card-header>
+      <ion-card-content>
+        <ion-list>
+          <ion-item *ngFor="let role of systemStats.roles">
+            <ion-chip [color]="getRoleColor(role.RoleName)" slot="start">
+              {{ getRoleDisplayName(role.RoleName) }}
+            </ion-chip>
+            <ion-label>
+              <h2>{{ role.user_count }} usuarios</h2>
+            </ion-label>
+          </ion-item>
+        </ion-list>
+      </ion-card-content>
+    </ion-card>
+  </div>
+
+  <!-- Gestión de Usuarios -->
+  <div *ngIf="selectedSegment === 'users' && !loading">
+    <!-- Header con botón para crear usuario -->
+    <ion-card>
+      <ion-card-content>
+        <ion-grid>
+          <ion-row class="ion-align-items-center">
+            <ion-col size="8">
+              <div class="user-header">
+                <h2>
+                  <ion-icon name="people" color="primary"></ion-icon>
+                  Gestión de Usuarios
+                </h2>
+                <p>Crea y administra usuarios empleado y administrador</p>
+              </div>
+            </ion-col>
+            <ion-col size="4" class="ion-text-right">
+              <ion-button 
+                color="primary" 
+                (click)="openUserCreationModal()"
+                size="small">
+                <ion-icon name="person-add" slot="start"></ion-icon>
+                Crear Usuario
+              </ion-button>
+            </ion-col>
+          </ion-row>
+        </ion-grid>
+      </ion-card-content>
+    </ion-card>
+
+    <!-- Filtros de usuarios -->
+    <ion-card class="user-filters">
+      <ion-card-content>
+        <ion-grid>
+          <ion-row>
+            <ion-col size="12" size-md="6">
+              <ion-searchbar
+                [(ngModel)]="userSearchTerm"
+                (ionInput)="searchUsers($event)"
+                placeholder="Buscar usuarios..."
+                debounce="500">
+              </ion-searchbar>
+            </ion-col>
+            <ion-col size="12" size-md="3">
+              <ion-select
+                [(ngModel)]="selectedUserRole"
+                (ionChange)="filterByRole($event)"
+                placeholder="Rol"
+                interface="popover">
+                <ion-select-option value="">Todos los roles</ion-select-option>
+                <ion-select-option value="admin">Administrador</ion-select-option>
+                <ion-select-option value="empleado">Empleado</ion-select-option>
+                <ion-select-option value="cliente">Cliente</ion-select-option>
+              </ion-select>
+            </ion-col>
+            <ion-col size="12" size-md="3">
+              <ion-select
+                [(ngModel)]="userStatusFilter"
+                (ionChange)="filterByUserStatus($event)"
+                placeholder="Estado"
+                interface="popover">
+                <ion-select-option value="">Todos</ion-select-option>
+                <ion-select-option value="active">Activos</ion-select-option>
+                <ion-select-option value="inactive">Inactivos</ion-select-option>
+              </ion-select>
+            </ion-col>
+          </ion-row>
+        </ion-grid>
+      </ion-card-content>
+    </ion-card>
+
+    <!-- Lista de usuarios -->
+    <ion-card *ngIf="users.length === 0 && !loadingUsers" class="empty-state">
+      <ion-card-content class="text-center">
+        <ion-icon name="people-outline" size="large" color="medium"></ion-icon>
+        <h2>No hay usuarios</h2>
+        <p>Comienza creando tu primer usuario empleado o administrador.</p>
+        <ion-button color="primary" (click)="openUserCreationModal()">
+          <ion-icon name="person-add" slot="start"></ion-icon>
+          Crear Usuario
+        </ion-button>
+      </ion-card-content>
+    </ion-card>
+
+    <!-- Loading de usuarios -->
+    <div *ngIf="loadingUsers" class="loading-container">
+      <ion-spinner name="crescent"></ion-spinner>
+      <p>Cargando usuarios...</p>
+    </div>
+
+    <!-- Cards de usuarios -->
+    <ion-card *ngFor="let user of users" class="user-card">
+      <ion-card-header>
+        <ion-grid>
+          <ion-row class="ion-align-items-center">
+            <ion-col size="2">
+              <ion-avatar>
+                <ion-icon name="person" size="large"></ion-icon>
+              </ion-avatar>
+            </ion-col>
+            <ion-col size="6">
+              <ion-card-title>{{ user.Nombre }} {{ user.Apellido }}</ion-card-title>
+              <ion-card-subtitle>{{ user.Email }}</ion-card-subtitle>
+            </ion-col>
+            <ion-col size="4" class="ion-text-right">
+              <ion-chip [color]="getRoleColor(user.RoleName)">
+                {{ getRoleDisplayName(user.RoleName) }}
+              </ion-chip>
+              <ion-chip [color]="user.IsActive ? 'success' : 'danger'">
+                {{ user.IsActive ? 'Activo' : 'Inactivo' }}
+              </ion-chip>
+            </ion-col>
+          </ion-row>
+        </ion-grid>
+      </ion-card-header>
+      
+      <ion-card-content>
+        <ion-list lines="none">
+          <ion-item *ngIf="user.Telefono">
+            <ion-icon name="call" slot="start" color="primary"></ion-icon>
+            <ion-label>
+              <h3>Teléfono</h3>
+              <p>{{ user.Telefono }}</p>
+            </ion-label>
+          </ion-item>
+          
+          <ion-item *ngIf="user.Direccion">
+            <ion-icon name="location" slot="start" color="primary"></ion-icon>
+            <ion-label>
+              <h3>Dirección</h3>
+              <p>{{ user.Direccion }}</p>
+            </ion-label>
+          </ion-item>
+          
+          <ion-item>
+            <ion-icon name="calendar" slot="start" color="medium"></ion-icon>
+            <ion-label>
+              <h3>Fecha de registro</h3>
+              <p>{{ formatDate(user.CreatedAt) }}</p>
+            </ion-label>
+          </ion-item>
+        </ion-list>
+        
+        <!-- Botones de acción -->
+        <ion-grid class="action-buttons">
+          <ion-row>
+            <ion-col size="4">
+              <ion-button 
+                expand="block" 
+                fill="outline"
+                color="primary"
+                (click)="editUser(user)">
+                <ion-icon name="create" slot="start"></ion-icon>
+                Editar
+              </ion-button>
+            </ion-col>
+            <ion-col size="4">
+              <ion-button 
+                expand="block" 
+                [color]="user.IsActive ? 'warning' : 'success'"
+                fill="outline"
+                (click)="toggleUserStatus(user)">
+                <ion-icon [name]="user.IsActive ? 'pause' : 'play'" slot="start"></ion-icon>
+                {{ user.IsActive ? 'Desactivar' : 'Activar' }}
+              </ion-button>
+            </ion-col>
+            <ion-col size="4">
+              <ion-button 
+                expand="block" 
+                color="medium"
+                fill="outline"
+                (click)="resetUserPassword(user)">
+                <ion-icon name="key" slot="start"></ion-icon>
+                Reset Pass
+              </ion-button>
+            </ion-col>
+          </ion-row>
+        </ion-grid>
+      </ion-card-content>
+    </ion-card>
+
+    <!-- Paginación -->
+    <ion-card *ngIf="users.length > 0" class="pagination-info">
+      <ion-card-content>
+        <ion-grid>
+          <ion-row class="ion-align-items-center">
+            <ion-col size="6">
+              <p>Mostrando {{ users.length }} de {{ totalUsers }} usuarios</p>
+            </ion-col>
+            <ion-col size="6" class="ion-text-right">
+              <ion-button 
+                fill="outline" 
+                [disabled]="currentUserPage === 1"
+                (click)="previousUserPage()">
+                <ion-icon name="chevron-back"></ion-icon>
+              </ion-button>
+              <ion-button 
+                fill="outline" 
+                [disabled]="!hasMoreUsers"
+                (click)="nextUserPage()">
+                <ion-icon name="chevron-forward"></ion-icon>
+              </ion-button>
+            </ion-col>
+          </ion-row>
+        </ion-grid>
+      </ion-card-content>
+    </ion-card>
+  </div>
+
+  <!-- Gestión de Productos -->
+  <div *ngIf="selectedSegment === 'products' && !loading">
+    <!-- Header con botón para agregar producto -->
+    <ion-card>
+      <ion-card-content>
+        <ion-grid>
+          <ion-row class="ion-align-items-center">
+            <ion-col size="8">
+              <div class="product-header">
+                <h2>
+                  <ion-icon name="cube" color="primary"></ion-icon>
+                  Gestión de Productos
+                </h2>
+                <p>Administra el catálogo de productos</p>
+              </div>
+            </ion-col>
+            <ion-col size="4" class="ion-text-right">
+              <ion-button 
+                color="primary" 
+                (click)="openProductForm()"
+                size="small">
+                <ion-icon name="add" slot="start"></ion-icon>
+                Agregar
+              </ion-button>
+            </ion-col>
+          </ion-row>
+        </ion-grid>
+      </ion-card-content>
+    </ion-card>
+
+    <!-- Filtros de productos -->
+    <ion-card class="product-filters">
+      <ion-card-content>
+        <ion-grid>
+          <ion-row>
+            <ion-col size="12" size-md="6">
+              <ion-searchbar
+                [(ngModel)]="productSearchTerm"
+                (ionInput)="searchProducts($event)"
+                placeholder="Buscar productos..."
+                debounce="500">
+              </ion-searchbar>
+            </ion-col>
+            <ion-col size="12" size-md="3">
+              <ion-select
+                [(ngModel)]="selectedCategory"
+                (ionChange)="filterByCategory($event)"
+                placeholder="Categoría"
+                interface="popover">
+                <ion-select-option value="">Todas las categorías</ion-select-option>
+                <ion-select-option *ngFor="let category of categories" [value]="category.id">
+                  {{ category.name }}
+                </ion-select-option>
+              </ion-select>
+            </ion-col>
+            <ion-col size="12" size-md="3">
+              <ion-select
+                [(ngModel)]="productStatusFilter"
+                (ionChange)="filterByStatus($event)"
+                placeholder="Estado"
+                interface="popover">
+                <ion-select-option value="">Todos</ion-select-option>
+                <ion-select-option value="active">Activos</ion-select-option>
+                <ion-select-option value="inactive">Inactivos</ion-select-option>
+              </ion-select>
+            </ion-col>
+          </ion-row>
+        </ion-grid>
+      </ion-card-content>
+    </ion-card>
+
+    <!-- Lista de productos -->
+    <ion-card *ngIf="products.length === 0 && !loadingProducts" class="empty-state">
+      <ion-card-content class="text-center">
+        <ion-icon name="cube-outline" size="large" color="medium"></ion-icon>
+        <h2>No hay productos</h2>
+        <p>Comienza agregando tu primer producto al catálogo.</p>
+        <ion-button color="primary" (click)="openProductForm()">
+          <ion-icon name="add" slot="start"></ion-icon>
+          Agregar Producto
+        </ion-button>
+      </ion-card-content>
+    </ion-card>
+
+    <!-- Loading de productos -->
+    <div *ngIf="loadingProducts" class="loading-container">
+      <ion-spinner name="crescent"></ion-spinner>
+      <p>Cargando productos...</p>
+    </div>
+
+    <!-- Cards de productos con edición inline -->
+    <ion-card *ngFor="let product of products" class="product-card editable-product">
+      <ion-card-header>
+        <ion-grid>
+          <ion-row class="ion-align-items-center">
+            <ion-col size="2">
+              <ion-avatar>
+                <img [src]="product.images[0] || 'assets/images/placeholder.svg'" 
+                     [alt]="product.name"
+                     (error)="onImageError($event)">
+              </ion-avatar>
+            </ion-col>
+            <ion-col size="6">
+              <ion-card-title>{{ product.name }}</ion-card-title>
+              <ion-card-subtitle>{{ product.partNumber }}</ion-card-subtitle>
+            </ion-col>
+            <ion-col size="4" class="ion-text-right">
+              <ion-chip [color]="product.isActive ? 'success' : 'medium'">
+                {{ product.isActive ? 'Activo' : 'Inactivo' }}
+              </ion-chip>
+              <ion-chip 
+                *ngIf="isLowStock(product)" 
+                color="warning" 
+                class="stock-warning">
+                <ion-icon name="warning"></ion-icon>
+                Stock Bajo
+              </ion-chip>
+            </ion-col>
+          </ion-row>
+        </ion-grid>
+      </ion-card-header>
+      
+      <ion-card-content>
+        <ion-list lines="none" class="editable-fields">
+          <!-- Precio editable simple -->
+          <ion-item>
+            <ion-icon name="pricetag" slot="start" color="primary"></ion-icon>
+            <ion-label>
+              <h3>Precio</h3>
+              <p>${{ product.price | number:'1.2-2' }}</p>
+            </ion-label>
+            <ion-button 
+              fill="clear" 
+              size="small"
+              (click)="editProductField(product, 'price')">
+              <ion-icon name="create"></ion-icon>
+            </ion-button>
+          </ion-item>
+          
+          <!-- Descripción editable simple -->
+          <ion-item>
+            <ion-icon name="document-text" slot="start" color="primary"></ion-icon>
+            <ion-label>
+              <h3>Descripción</h3>
+              <p>{{ product.description || 'Sin descripción' }}</p>
+            </ion-label>
+            <ion-button 
+              fill="clear" 
+              size="small"
+              (click)="editProductField(product, 'description')">
+              <ion-icon name="create"></ion-icon>
+            </ion-button>
+          </ion-item>
+          
+          <!-- Stock editable simple -->
+          <ion-item>
+            <ion-icon name="cube" slot="start" color="primary"></ion-icon>
+            <ion-label>
+              <h3>Stock</h3>
+              <p [class]="isLowStock(product) ? 'low-stock' : ''">
+                {{ product.stock }} unidades
+                <span *ngIf="isLowStock(product)" class="low-stock-text">
+                  (Stock bajo)
+                </span>
+              </p>
+            </ion-label>
+            <div class="stock-controls">
+              <ion-button 
+                fill="clear" 
+                size="small"
+                color="danger"
+                [disabled]="product.stock === 0"
+                (click)="adjustStock(product, -1)">
+                <ion-icon name="remove"></ion-icon>
+              </ion-button>
+              <ion-button 
+                fill="clear" 
+                size="small"
+                color="success"
+                (click)="adjustStock(product, 1)">
+                <ion-icon name="add"></ion-icon>
+              </ion-button>
+            </div>
+          </ion-item>
+          
+          <!-- Información adicional no editable -->
+          <ion-item *ngIf="product.category">
+            <ion-icon name="folder" slot="start" color="primary"></ion-icon>
+            <ion-label>
+              <h3>Categoría</h3>
+              <p>{{ product.category }}</p>
+            </ion-label>
+          </ion-item>
+          
+          <ion-item *ngIf="product.brand">
+            <ion-icon name="business" slot="start" color="primary"></ion-icon>
+            <ion-label>
+              <h3>Marca</h3>
+              <p>{{ product.brand }}</p>
+            </ion-label>
+          </ion-item>
+
+          <ion-item *ngIf="product.vehicleModel">
+            <ion-icon name="car" slot="start" color="primary"></ion-icon>
+            <ion-label>
+              <h3>Vehículo</h3>
+              <p>{{ product.vehicleModel }} {{ product.vehicleYear }}</p>
+            </ion-label>
+          </ion-item>
+        </ion-list>
+        
+        <!-- Botones de acción -->
+        <ion-grid class="action-buttons">
+          <ion-row>
+            <ion-col size="6">
+              <ion-button 
+                expand="block" 
+                fill="outline"
+                color="primary"
+                (click)="viewProduct(product)">
+                <ion-icon name="eye" slot="start"></ion-icon>
+                Ver Detalles
+              </ion-button>
+            </ion-col>
+            <ion-col size="6">
+              <ion-button 
+                expand="block" 
+                color="danger"
+                fill="outline"
+                (click)="confirmDeleteProduct(product)">
+                <ion-icon name="trash" slot="start"></ion-icon>
+                Eliminar
+              </ion-button>
+            </ion-col>
+          </ion-row>
+        </ion-grid>
+      </ion-card-content>
+    </ion-card>
+
+    <!-- Paginación -->
+    <ion-card *ngIf="products.length > 0" class="pagination-info">
+      <ion-card-content>
+        <ion-grid>
+          <ion-row class="ion-align-items-center">
+            <ion-col size="6">
+              <p>Mostrando {{ products.length }} de {{ totalProducts }} productos</p>
+            </ion-col>
+            <ion-col size="6" class="ion-text-right">
+              <ion-button 
+                fill="outline" 
+                [disabled]="currentPage === 1"
+                (click)="previousPage()">
+                <ion-icon name="chevron-back"></ion-icon>
+              </ion-button>
+              <ion-button 
+                fill="outline" 
+                [disabled]="!hasMoreProducts"
+                (click)="nextPage()">
+                <ion-icon name="chevron-forward"></ion-icon>
+              </ion-button>
+            </ion-col>
+          </ion-row>
+        </ion-grid>
+      </ion-card-content>
+    </ion-card>
+  </div>
+
+  <!-- Alert para confirmaciones -->
+  <ion-alert
+    [isOpen]="showAlert"
+    [header]="'Confirmar Acción'"
+    [message]="alertMessage"
+    [buttons]="alertButtons"
+    (didDismiss)="showAlert = false">
+  </ion-alert>
+
+  <!-- Toast para mensajes -->
+  <ion-toast
+    [isOpen]="showToast"
+    [message]="toastMessage"
+    [duration]="3000"
+    [color]="toastColor"
+    (didDismiss)="showToast = false">
+  </ion-toast>
+</ion-content>

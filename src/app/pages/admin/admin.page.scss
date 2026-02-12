@@ -1,0 +1,313 @@
+.segment-container {
+  margin: 16px;
+  border-radius: 8px;
+  background: var(--ion-color-light);
+}
+
+.loading-container {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 40px 20px;
+  
+  ion-spinner {
+    margin-bottom: 16px;
+  }
+  
+  p {
+    color: var(--ion-color-medium);
+    margin: 0;
+  }
+}
+
+.empty-state {
+  margin: 20px 16px;
+  
+  .text-center {
+    text-align: center;
+    
+    ion-icon {
+      margin-bottom: 16px;
+    }
+    
+    h2 {
+      color: var(--ion-color-success);
+      margin: 8px 0;
+    }
+    
+    p {
+      color: var(--ion-color-medium);
+      margin: 0;
+    }
+  }
+}
+
+.request-card {
+  margin: 16px;
+  border-radius: 12px;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+  
+  ion-card-header {
+    padding-bottom: 8px;
+    
+    ion-card-title {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 8px;
+      font-size: 1.2em;
+      font-weight: 600;
+    }
+  }
+  
+  ion-list {
+    margin: 0;
+    
+    ion-item {
+      --padding-start: 0;
+      --inner-padding-end: 0;
+      
+      ion-icon {
+        margin-right: 12px;
+      }
+      
+      ion-label {
+        h3 {
+          font-weight: 600;
+          color: var(--ion-color-dark);
+          margin-bottom: 4px;
+        }
+        
+        p {
+          color: var(--ion-color-medium);
+          margin: 0;
+          word-break: break-word;
+        }
+      }
+    }
+  }
+}
+
+.action-buttons {
+  margin-top: 16px;
+  padding: 0;
+  
+  ion-button {
+    height: 44px;
+    font-weight: 600;
+    
+    ion-icon {
+      margin-right: 8px;
+    }
+  }
+}
+
+.text-center {
+  text-align: center;
+  
+  h2 {
+    font-size: 2em;
+    font-weight: bold;
+    margin: 8px 0 4px 0;
+  }
+  
+  p {
+    color: var(--ion-color-medium);
+    font-size: 0.9em;
+    margin: 0;
+  }
+}
+
+ion-card {
+  margin: 16px;
+  border-radius: 12px;
+  
+  ion-card-header {
+    ion-card-title {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-weight: 600;
+      
+      ion-icon {
+        font-size: 1.2em;
+      }
+    }
+  }
+}
+
+ion-chip {
+  font-weight: 600;
+  font-size: 0.85em;
+}
+
+ion-badge {
+  margin-left: 8px;
+}
+
+// Estilos para gestión de productos
+.product-card {
+  margin: 16px;
+  border-radius: 12px;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+  
+  &.editable-product {
+    border-left: 4px solid var(--ion-color-primary);
+    
+    .editable-fields {
+      margin: 0;
+      padding: 0;
+      
+      app-editable-field,
+      app-stock-manager {
+        margin-bottom: 12px;
+      }
+    }
+  }
+  
+  ion-card-header {
+    padding-bottom: 8px;
+    
+    ion-avatar {
+      width: 50px;
+      height: 50px;
+      
+      img {
+        object-fit: cover;
+        border-radius: 8px;
+      }
+    }
+    
+    ion-card-title {
+      font-size: 1.1em;
+      font-weight: 600;
+      margin: 0;
+    }
+    
+    ion-card-subtitle {
+      color: var(--ion-color-medium);
+      font-size: 0.9em;
+      margin-top: 4px;
+    }
+    
+    .stock-warning {
+      margin-top: 4px;
+      font-size: 0.8em;
+      
+      ion-icon {
+        font-size: 0.9em;
+        margin-right: 4px;
+      }
+    }
+  }
+  
+  ion-list {
+    margin: 0;
+    
+    ion-item {
+      --padding-start: 0;
+      --inner-padding-end: 0;
+      
+      ion-icon {
+        margin-right: 12px;
+      }
+      
+      ion-label {
+        h3 {
+          font-weight: 600;
+          color: var(--ion-color-dark);
+          margin-bottom: 4px;
+          font-size: 0.9em;
+        }
+        
+        p {
+          color: var(--ion-color-medium);
+          margin: 0;
+          font-size: 0.9em;
+          
+          &.low-stock {
+            color: var(--ion-color-danger);
+            font-weight: 600;
+          }
+        }
+        
+        .low-stock-text {
+          color: var(--ion-color-danger);
+          font-weight: 600;
+          font-size: 0.8em;
+        }
+      }
+    }
+  }
+
+  // Controles de stock
+  .stock-controls {
+    display: flex;
+    gap: 4px;
+    align-items: center;
+
+    ion-button {
+      --padding-start: 8px;
+      --padding-end: 8px;
+      --padding-top: 6px;
+      --padding-bottom: 6px;
+      height: 32px;
+      width: 32px;
+
+      ion-icon {
+        font-size: 1rem;
+      }
+    }
+  }
+}
+
+.product-filters {
+  ion-searchbar {
+    --background: var(--ion-color-light);
+    --border-radius: 8px;
+    margin-bottom: 8px;
+  }
+  
+  ion-select {
+    --background: var(--ion-color-light);
+    --border-radius: 8px;
+    padding: 8px 12px;
+    margin-bottom: 8px;
+  }
+}
+
+.product-header {
+  h2 {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin: 0 0 8px 0;
+    font-weight: 600;
+    
+    ion-icon {
+      font-size: 1.2em;
+    }
+  }
+  
+  p {
+    color: var(--ion-color-medium);
+    margin: 0;
+    font-size: 0.9em;
+  }
+}
+
+.pagination-info {
+  p {
+    color: var(--ion-color-medium);
+    font-size: 0.9em;
+    margin: 0;
+  }
+  
+  ion-button {
+    --padding-start: 12px;
+    --padding-end: 12px;
+    margin: 0 4px;
+  }
+}

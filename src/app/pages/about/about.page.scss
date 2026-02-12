@@ -1,0 +1,280 @@
+.about-container {
+  padding: 16px;
+  max-width: 800px;
+  margin: 0 auto;
+}
+
+.header-section {
+  text-align: center;
+  padding: 32px 16px;
+  background: linear-gradient(135deg, var(--ion-color-primary), var(--ion-color-secondary));
+  border-radius: 16px;
+  margin-bottom: 24px;
+  color: white;
+}
+
+.logo-container {
+  margin-bottom: 16px;
+}
+
+.app-logo {
+  font-size: 64px;
+  color: white;
+}
+
+.app-title {
+  font-size: 2.5rem;
+  font-weight: bold;
+  margin: 16px 0 8px 0;
+  color: white;
+}
+
+.app-subtitle {
+  font-size: 1.1rem;
+  opacity: 0.9;
+  margin: 0;
+}
+
+.info-card,
+.features-card,
+.company-card,
+.tech-card,
+.contact-card {
+  margin-bottom: 16px;
+  border-radius: 12px;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+}
+
+.info-card {
+  ion-card-title {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    color: var(--ion-color-primary);
+  }
+}
+
+.description-text {
+  line-height: 1.6;
+  margin-bottom: 16px;
+  color: var(--ion-color-dark);
+  text-align: justify;
+
+  &:last-child {
+    margin-bottom: 0;
+  }
+
+  strong {
+    color: var(--ion-color-primary);
+    font-weight: 600;
+  }
+}
+
+.features-card {
+  ion-card-title {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    color: var(--ion-color-warning);
+  }
+}
+
+.features-list {
+  ion-item {
+    --padding-start: 0;
+    --inner-padding-end: 0;
+    margin-bottom: 8px;
+
+    ion-label {
+      h3 {
+        font-weight: 600;
+        color: var(--ion-color-dark);
+        margin-bottom: 4px;
+      }
+
+      p {
+        color: var(--ion-color-medium);
+        font-size: 0.9rem;
+      }
+    }
+  }
+}
+
+.company-card {
+  ion-card-title {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    color: var(--ion-color-secondary);
+  }
+}
+
+.company-info {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.info-item {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+
+  ion-icon {
+    font-size: 24px;
+    margin-top: 2px;
+  }
+
+  div {
+    flex: 1;
+
+    h4 {
+      margin: 0 0 4px 0;
+      font-weight: 600;
+      color: var(--ion-color-dark);
+    }
+
+    p {
+      margin: 0;
+      color: var(--ion-color-medium);
+      line-height: 1.4;
+    }
+  }
+}
+
+.tech-card {
+  ion-card-title {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    color: var(--ion-color-tertiary);
+  }
+}
+
+.tech-info {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.tech-item {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 8px 0;
+  border-bottom: 1px solid var(--ion-color-light);
+
+  &:last-child {
+    border-bottom: none;
+  }
+}
+
+.tech-label {
+  font-weight: 500;
+  color: var(--ion-color-dark);
+}
+
+.tech-value {
+  color: var(--ion-color-medium);
+  font-weight: 400;
+}
+
+.contact-card {
+  ion-card-title {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    color: var(--ion-color-primary);
+  }
+}
+
+.contact-info {
+  ion-item {
+    --padding-start: 0;
+    --inner-padding-end: 0;
+    margin-bottom: 8px;
+
+    &:last-child {
+      margin-bottom: 0;
+    }
+
+    ion-label {
+      h3 {
+        font-weight: 600;
+        color: var(--ion-color-dark);
+        margin-bottom: 4px;
+      }
+
+      p {
+        color: var(--ion-color-medium);
+        font-size: 0.9rem;
+      }
+    }
+  }
+}
+
+// Responsive design
+@media (max-width: 768px) {
+  .about-container {
+    padding: 12px;
+  }
+
+  .header-section {
+    padding: 24px 16px;
+  }
+
+  .app-title {
+    font-size: 2rem;
+  }
+
+  .app-logo {
+    font-size: 48px;
+  }
+}
+
+// Dark mode support
+@media (prefers-color-scheme: dark) {
+  .header-section {
+    background: linear-gradient(135deg, var(--ion-color-primary-shade), var(--ion-color-secondary-shade));
+  }
+
+  .description-text {
+    color: var(--ion-color-light);
+
+    strong {
+      color: var(--ion-color-primary-tint);
+    }
+  }
+
+  .info-item {
+    div {
+      h4 {
+        color: var(--ion-color-light);
+      }
+    }
+  }
+
+  .tech-label {
+    color: var(--ion-color-light);
+  }
+
+  .features-list {
+    ion-item {
+      ion-label {
+        h3 {
+          color: var(--ion-color-light);
+        }
+      }
+    }
+  }
+
+  .contact-info {
+    ion-item {
+      ion-label {
+        h3 {
+          color: var(--ion-color-light);
+        }
+      }
+    }
+  }
+}

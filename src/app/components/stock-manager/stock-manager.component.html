@@ -1,0 +1,76 @@
+<div class="stock-manager">
+  <div *ngIf="!isEditing" class="stock-display">
+    <div class="stock-info" (click)="startEdit()">
+      <ion-badge [color]="stockColor" class="stock-badge">
+        {{ currentStock }}
+      </ion-badge>
+      <span class="stock-status" [class]="stockColor">
+        {{ stockStatus }}
+      </span>
+      <ion-icon 
+        *ngIf="isLowStock" 
+        name="warning" 
+        color="warning"
+        class="warning-icon">
+      </ion-icon>
+    </div>
+    
+    <div *ngIf="!readonly" class="quick-actions">
+      <ion-button 
+        size="small" 
+        fill="clear" 
+        color="danger"
+        (click)="adjustStock(-1)"
+        [disabled]="currentStock <= 0">
+        <ion-icon name="remove"></ion-icon>
+      </ion-button>
+      
+      <ion-button 
+        size="small" 
+        fill="clear" 
+        color="success"
+        (click)="adjustStock(1)">
+        <ion-icon name="add"></ion-icon>
+      </ion-button>
+    </div>
+  </div>
+
+  <div *ngIf="isEditing" class="stock-edit">
+    <ion-input
+      [(ngModel)]="editStock"
+      type="number"
+      min="0"
+      placeholder="Stock"
+      (keydown)="onKeyPress($event)">
+    </ion-input>
+    
+    <div class="edit-actions">
+      <ion-button 
+        size="small" 
+        fill="clear" 
+        color="success"
+        (click)="saveEdit()">
+        <ion-icon name="checkmark"></ion-icon>
+      </ion-button>
+      
+      <ion-button 
+        size="small" 
+        fill="clear" 
+        color="medium"
+        (click)="cancelEdit()">
+        <ion-icon name="remove"></ion-icon>
+      </ion-button>
+    </div>
+  </div>
+
+  <!-- Quick adjustment buttons for larger adjustments -->
+  <div *ngIf="!isEditing && !readonly" class="bulk-actions">
+    <ion-chip 
+      *ngFor="let amount of [5, 10, 25]"
+      (click)="adjustStock(amount)"
+      color="primary"
+      outline="true">
+      +{{ amount }}
+    </ion-chip>
+  </div>
+</div>

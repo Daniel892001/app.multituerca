@@ -1,0 +1,189 @@
+<ion-header [translucent]="true">
+  <ion-toolbar class="custom-toolbar">
+    <ion-title>Mi Perfil</ion-title>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content [fullscreen]="true">
+  <!-- Usuario autenticado -->
+  <div *ngIf="isAuthenticated && currentUser">
+    <!-- Información del usuario -->
+    <ion-card class="profile-card">
+      <ion-card-content>
+        <div class="profile-header">
+          <ion-avatar class="profile-avatar">
+            <div class="avatar-initials">{{ getUserInitials() }}</div>
+          </ion-avatar>
+          <div class="profile-info">
+            <h2 class="user-name">{{ currentUser.name }}</h2>
+            <p class="user-email">{{ currentUser.email }}</p>
+            <ion-badge [color]="getRoleBadgeColor()" class="role-badge">
+              {{ getRoleDisplayName() }}
+            </ion-badge>
+          </div>
+          <ion-button fill="clear" (click)="editProfile()" class="edit-button">
+            <ion-icon name="settings" slot="icon-only"></ion-icon>
+          </ion-button>
+        </div>
+      </ion-card-content>
+    </ion-card>
+
+    <!-- Estadísticas rápidas -->
+    <ion-grid class="stats-grid">
+      <ion-row>
+        <ion-col size="4">
+          <div class="stat-item">
+            <ion-icon name="storefront" color="primary"></ion-icon>
+            <span class="stat-number">12</span>
+            <span class="stat-label">Pedidos</span>
+          </div>
+        </ion-col>
+        <ion-col size="4">
+          <div class="stat-item">
+            <ion-icon [name]="currentUser.role === 'admin' ? 'people' : 'heart'" [color]="currentUser.role === 'admin' ? 'warning' : 'danger'"></ion-icon>
+            <span class="stat-number">{{ currentUser.role === 'admin' ? pendingRequestsCount : favoritesCount }}</span>
+            <span class="stat-label">{{ currentUser.role === 'admin' ? 'Solicitudes' : 'Favoritos' }}</span>
+          </div>
+        </ion-col>
+        <ion-col size="4">
+          <div class="stat-item">
+            <ion-icon name="star" color="warning"></ion-icon>
+            <span class="stat-number">4.8</span>
+            <span class="stat-label">Rating</span>
+          </div>
+        </ion-col>
+      </ion-row>
+    </ion-grid>
+
+    <!-- Menú de opciones -->
+    <ion-list class="profile-menu">
+      <!-- Mis pedidos -->
+      <ion-item button (click)="viewOrders()" class="menu-item">
+        <ion-icon name="time" slot="start" color="primary"></ion-icon>
+        <ion-label>
+          <h3>Mis Pedidos</h3>
+          <p>Historial y estado de pedidos</p>
+        </ion-label>
+        <ion-icon name="chevron-forward" slot="end"></ion-icon>
+      </ion-item>
+
+      <!-- Favoritos (para usuarios normales) o Solicitudes (para administradores) -->
+      <ion-item button (click)="viewFavoritesOrRequests()" class="menu-item">
+        <ion-icon [name]="currentUser.role === 'admin' ? 'people' : 'heart'" slot="start" [color]="currentUser.role === 'admin' ? 'warning' : 'danger'"></ion-icon>
+        <ion-label>
+          <h3>{{ currentUser.role === 'admin' ? 'Solicitudes' : 'Mis Favoritos' }}</h3>
+          <p>{{ currentUser.role === 'admin' ? 'Aprobar o rechazar registros' : 'Productos guardados' }}</p>
+        </ion-label>
+        <ion-badge [color]="currentUser.role === 'admin' ? 'warning' : 'danger'" slot="end" *ngIf="currentUser.role === 'admin' ? pendingRequestsCount > 0 : favoritesCount > 0">
+          {{ currentUser.role === 'admin' ? pendingRequestsCount : favoritesCount }}
+        </ion-badge>
+        <ion-icon name="chevron-forward" slot="end"></ion-icon>
+      </ion-item>
+
+      <!-- Direcciones -->
+      <ion-item button (click)="viewAddresses()" class="menu-item">
+        <ion-icon name="location" slot="start" color="success"></ion-icon>
+        <ion-label>
+          <h3>Mis Direcciones</h3>
+          <p>Gestionar direcciones de envío</p>
+        </ion-label>
+        <ion-icon name="chevron-forward" slot="end"></ion-icon>
+      </ion-item>
+    </ion-list>
+
+    <!-- Configuración -->
+    <ion-list class="settings-menu">
+      <ion-item class="menu-item">
+        <ion-icon name="notifications" slot="start" color="medium"></ion-icon>
+        <ion-label>
+          <h3>Notificaciones</h3>
+          <p>Recibir alertas y promociones</p>
+        </ion-label>
+        <ion-toggle [(ngModel)]="notificationsEnabled" slot="end"></ion-toggle>
+      </ion-item>
+
+      <ion-item button (click)="viewPrivacySettings()" class="menu-item">
+        <ion-icon name="shield" slot="start" color="medium"></ion-icon>
+        <ion-label>
+          <h3>Privacidad y Seguridad</h3>
+          <p>Configuración de cuenta</p>
+        </ion-label>
+        <ion-icon name="chevron-forward" slot="end"></ion-icon>
+      </ion-item>
+
+      <ion-item button (click)="viewHelp()" class="menu-item">
+        <ion-icon name="help" slot="start" color="medium"></ion-icon>
+        <ion-label>
+          <h3>Ayuda y Soporte</h3>
+          <p>Centro de ayuda y contacto</p>
+        </ion-label>
+        <ion-icon name="chevron-forward" slot="end"></ion-icon>
+      </ion-item>
+
+      <ion-item button (click)="viewAbout()" class="menu-item">
+        <ion-icon name="car" slot="start" color="medium"></ion-icon>
+        <ion-label>
+          <h3>Acerca de MundiTuerca</h3>
+          <p>Información de la aplicación</p>
+        </ion-label>
+        <ion-icon name="chevron-forward" slot="end"></ion-icon>
+      </ion-item>
+    </ion-list>
+
+    <!-- Cerrar sesión -->
+    <div class="logout-section">
+      <ion-button expand="block" fill="outline" color="danger" (click)="confirmLogout()" class="logout-button">
+        <ion-icon name="log-out" slot="start"></ion-icon>
+        Cerrar Sesión
+      </ion-button>
+    </div>
+  </div>
+
+  <!-- Usuario no autenticado -->
+  <div *ngIf="!isAuthenticated" class="guest-profile">
+    <div class="guest-content">
+      <ion-icon name="person" size="large" class="guest-icon"></ion-icon>
+      <h2>¡Hola!</h2>
+      <p>Inicia sesión para acceder a tu perfil, historial de pedidos y más funciones personalizadas.</p>
+
+      <div class="guest-actions">
+        <ion-button expand="block" fill="solid" size="large" color="primary" (click)="goToLogin()">
+          <ion-icon name="person" slot="start"></ion-icon>
+          Iniciar Sesión
+        </ion-button>
+
+        <ion-button expand="block" fill="outline" size="large" (click)="goToRegister()">
+          Crear Cuenta Nueva
+        </ion-button>
+      </div>
+
+      <!-- Beneficios de crear cuenta -->
+      <div class="benefits-section">
+        <h3>Beneficios de tener una cuenta:</h3>
+        <ul class="benefits-list">
+          <li>
+            <ion-icon name="checkmark-circle" color="success"></ion-icon>
+            Historial de pedidos y compras
+          </li>
+          <li>
+            <ion-icon name="checkmark-circle" color="success"></ion-icon>
+            Lista de productos favoritos
+          </li>
+          <li>
+            <ion-icon name="checkmark-circle" color="success"></ion-icon>
+            Direcciones de envío guardadas
+          </li>
+          <li>
+            <ion-icon name="checkmark-circle" color="success"></ion-icon>
+            Ofertas y descuentos exclusivos
+          </li>
+        </ul>
+      </div>
+    </div>
+  </div>
+
+  <!-- Alert para confirmar logout -->
+  <ion-alert [isOpen]="showLogoutAlert" header="Cerrar Sesión" message="¿Estás seguro de que quieres cerrar sesión?"
+    [buttons]="logoutButtons">
+  </ion-alert>
+</ion-content>

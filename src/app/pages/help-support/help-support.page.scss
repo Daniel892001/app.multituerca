@@ -1,0 +1,283 @@
+.help-container {
+  padding: 16px;
+  max-width: 800px;
+  margin: 0 auto;
+}
+
+.contact-card,
+.quick-actions-card,
+.comments-card,
+.faq-card {
+  margin-bottom: 16px;
+  border-radius: 12px;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+}
+
+.contact-section {
+  margin-bottom: 24px;
+
+  h3 {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 12px;
+    font-size: 1.1rem;
+    font-weight: 600;
+    color: var(--ion-color-dark);
+
+    ion-icon {
+      font-size: 1.2rem;
+    }
+  }
+
+  ion-list {
+    background: transparent;
+  }
+
+  ion-item {
+    --background: var(--ion-color-light);
+    --border-radius: 8px;
+    margin-bottom: 8px;
+    border-radius: 8px;
+
+    &:hover {
+      --background: var(--ion-color-light-shade);
+    }
+
+    ion-label {
+      h4 {
+        font-weight: 600;
+        margin-bottom: 4px;
+      }
+
+      p {
+        color: var(--ion-color-medium);
+        font-size: 0.9rem;
+      }
+    }
+  }
+}
+
+.quick-actions-card {
+  ion-button {
+    height: 48px;
+    font-weight: 600;
+
+    ion-icon {
+      font-size: 1.1rem;
+    }
+  }
+}
+
+.comments-card {
+  .success-message,
+  .error-message {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 16px;
+    border-radius: 8px;
+    margin-bottom: 20px;
+
+    ion-icon {
+      font-size: 1.5rem;
+      flex-shrink: 0;
+    }
+
+    p {
+      margin: 0;
+      font-weight: 500;
+    }
+  }
+
+  .success-message {
+    background: var(--ion-color-success-tint);
+    color: var(--ion-color-success-shade);
+    border: 1px solid var(--ion-color-success);
+  }
+
+  .error-message {
+    background: var(--ion-color-danger-tint);
+    color: var(--ion-color-danger-shade);
+    border: 1px solid var(--ion-color-danger);
+  }
+
+  ion-item {
+    margin-bottom: 16px;
+    --background: var(--ion-color-light);
+    --border-radius: 8px;
+    border-radius: 8px;
+
+    &.ion-invalid {
+      --border-color: var(--ion-color-danger);
+      --highlight-color: var(--ion-color-danger);
+    }
+
+    ion-label {
+      font-weight: 600;
+      margin-bottom: 8px;
+    }
+
+    ion-input,
+    ion-textarea,
+    ion-select {
+      --padding-start: 12px;
+      --padding-end: 12px;
+    }
+
+    ion-textarea {
+      --padding-top: 12px;
+      --padding-bottom: 12px;
+    }
+  }
+
+  .character-counter {
+    text-align: right;
+    margin-top: -8px;
+    margin-bottom: 16px;
+    padding-right: 12px;
+
+    span {
+      font-size: 0.8rem;
+      color: var(--ion-color-medium);
+
+      &[color="warning"] {
+        color: var(--ion-color-warning);
+      }
+
+      &[color="danger"] {
+        color: var(--ion-color-danger);
+      }
+    }
+  }
+
+  .submit-section {
+    margin-top: 24px;
+
+    ion-button {
+      height: 48px;
+      font-weight: 600;
+      font-size: 1rem;
+
+      ion-icon {
+        font-size: 1.1rem;
+      }
+
+      &[disabled] {
+        opacity: 0.6;
+      }
+    }
+  }
+}
+
+.faq-card {
+  ion-accordion-group {
+    border-radius: 8px;
+    overflow: hidden;
+  }
+
+  ion-accordion {
+    margin-bottom: 8px;
+    border-radius: 8px;
+    overflow: hidden;
+
+    &:last-child {
+      margin-bottom: 0;
+    }
+
+    ion-item {
+      --background: var(--ion-color-light);
+      font-weight: 600;
+
+      &:hover {
+        --background: var(--ion-color-light-shade);
+      }
+    }
+
+    .ion-padding {
+      background: var(--ion-color-light-tint);
+      color: var(--ion-color-dark);
+      line-height: 1.6;
+      font-size: 0.95rem;
+    }
+  }
+}
+
+// Card headers styling
+ion-card-header {
+  ion-card-title {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    font-size: 1.3rem;
+    font-weight: 700;
+
+    ion-icon {
+      font-size: 1.4rem;
+    }
+  }
+}
+
+// Responsive design
+@media (max-width: 768px) {
+  .help-container {
+    padding: 12px;
+  }
+
+  .contact-section {
+    h3 {
+      font-size: 1rem;
+    }
+  }
+
+  .quick-actions-card {
+    ion-col {
+      ion-button {
+        font-size: 0.9rem;
+        height: 44px;
+      }
+    }
+  }
+
+  ion-card-header {
+    ion-card-title {
+      font-size: 1.2rem;
+    }
+  }
+}
+
+// Dark mode support
+@media (prefers-color-scheme: dark) {
+  .contact-section {
+    ion-item {
+      --background: var(--ion-color-dark-tint);
+
+      &:hover {
+        --background: var(--ion-color-dark-shade);
+      }
+    }
+  }
+
+  .comments-card {
+    ion-item {
+      --background: var(--ion-color-dark-tint);
+    }
+  }
+
+  .faq-card {
+    ion-accordion {
+      ion-item {
+        --background: var(--ion-color-dark-tint);
+
+        &:hover {
+          --background: var(--ion-color-dark-shade);
+        }
+      }
+
+      .ion-padding {
+        background: var(--ion-color-dark-shade);
+        color: var(--ion-color-light);
+      }
+    }
+  }
+}

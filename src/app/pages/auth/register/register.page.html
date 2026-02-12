@@ -1,0 +1,140 @@
+<ion-header [translucent]="true">
+  <ion-toolbar class="auth-toolbar">
+    <ion-buttons slot="start">
+      <ion-back-button defaultHref="/login"></ion-back-button>
+    </ion-buttons>
+    <ion-title>Crear Cuenta</ion-title>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content [fullscreen]="true" class="auth-content">
+  <div class="auth-container">
+    <!-- Logo y título -->
+    <div class="auth-header">
+      <div class="logo-container">
+        <ion-icon name="person" size="large" class="logo-icon"></ion-icon>
+      </div>
+      <h1>Únete a MundiTuerca</h1>
+      <p>Crea tu cuenta y accede a miles de repuestos</p>
+    </div>
+
+    <!-- Formulario de registro -->
+    <ion-card class="auth-card">
+      <ion-card-content>
+        <form (ngSubmit)="onRegister()">
+          <!-- Nombre completo -->
+          <ion-item class="auth-item">
+            <ion-icon name="person" slot="start" class="input-icon"></ion-icon>
+            <ion-label position="stacked">Nombre Completo</ion-label>
+            <ion-input [(ngModel)]="formData.name" name="name" type="text" placeholder="Tu nombre completo" required>
+            </ion-input>
+          </ion-item>
+
+          <!-- Email -->
+          <ion-item class="auth-item">
+            <ion-icon name="mail" slot="start" class="input-icon"></ion-icon>
+            <ion-label position="stacked">Email</ion-label>
+            <ion-input [(ngModel)]="formData.email" name="email" type="email" placeholder="tu@email.com" required>
+            </ion-input>
+          </ion-item>
+
+          <!-- Teléfono -->
+          <ion-item class="auth-item">
+            <ion-icon name="call" slot="start" class="input-icon"></ion-icon>
+            <ion-label position="stacked">Teléfono</ion-label>
+            <ion-input [(ngModel)]="formData.phone" name="phone" type="tel" placeholder="+1 234 567 8900" required>
+            </ion-input>
+          </ion-item>
+
+          <!-- Contraseña -->
+          <ion-item class="auth-item">
+            <ion-icon name="lock-closed" slot="start" class="input-icon"></ion-icon>
+            <ion-label position="stacked">Contraseña</ion-label>
+            <ion-input [(ngModel)]="formData.password" name="password" [type]="showPassword ? 'text' : 'password'"
+              placeholder="Mínimo 6 caracteres" required>
+            </ion-input>
+            <ion-button fill="clear" slot="end" (click)="togglePasswordVisibility()" class="password-toggle">
+              <ion-icon [name]="showPassword ? 'eye-off' : 'eye'" slot="icon-only"></ion-icon>
+            </ion-button>
+          </ion-item>
+
+          <!-- Indicador de fortaleza de contraseña -->
+          <div class="password-strength" *ngIf="formData.password">
+            <div class="strength-bar">
+              <div class="strength-fill" [attr.data-strength]="getPasswordStrength()"
+                [style.background-color]="'var(--ion-color-' + getPasswordStrengthColor() + ')'">
+              </div>
+            </div>
+            <span class="strength-text" [style.color]="'var(--ion-color-' + getPasswordStrengthColor() + ')'">
+              {{ getPasswordStrength() === 'weak' ? 'Débil' :
+              getPasswordStrength() === 'medium' ? 'Media' :
+              getPasswordStrength() === 'strong' ? 'Fuerte' : '' }}
+            </span>
+          </div>
+
+          <!-- Confirmar contraseña -->
+          <ion-item class="auth-item">
+            <ion-icon name="lock-closed" slot="start" class="input-icon"></ion-icon>
+            <ion-label position="stacked">Confirmar Contraseña</ion-label>
+            <ion-input [(ngModel)]="formData.confirmPassword" name="confirmPassword"
+              [type]="showConfirmPassword ? 'text' : 'password'" placeholder="Repite tu contraseña" required>
+            </ion-input>
+            <ion-button fill="clear" slot="end" (click)="toggleConfirmPasswordVisibility()" class="password-toggle">
+              <ion-icon [name]="showConfirmPassword ? 'eye-off' : 'eye'" slot="icon-only"></ion-icon>
+            </ion-button>
+          </ion-item>
+
+          <!-- Indicador de coincidencia -->
+          <div class="password-match" *ngIf="formData.confirmPassword">
+            <ion-icon [name]="formData.password === formData.confirmPassword ? 'checkmark-circle' : 'close-circle'"
+              [color]="formData.password === formData.confirmPassword ? 'success' : 'danger'">
+            </ion-icon>
+            <span
+              [style.color]="formData.password === formData.confirmPassword ? 'var(--ion-color-success)' : 'var(--ion-color-danger)'">
+              {{ formData.password === formData.confirmPassword ? 'Las contraseñas coinciden' : 'Las contraseñas no
+              coinciden' }}
+            </span>
+          </div>
+
+          <!-- Términos y condiciones -->
+          <div class="terms-section">
+            <ion-checkbox [(ngModel)]="acceptTerms" name="acceptTerms"></ion-checkbox>
+            <ion-text class="terms-text">
+              Acepto los
+              <ion-button fill="clear" size="small" (click)="viewTerms()" class="terms-link">
+                términos y condiciones
+              </ion-button>
+              y la
+              <ion-button fill="clear" size="small" (click)="viewPrivacyPolicy()" class="terms-link">
+                política de privacidad
+              </ion-button>
+            </ion-text>
+          </div>
+
+          <!-- Botón de registro -->
+          <ion-button expand="block" type="submit" size="large" class="register-button" [disabled]="isLoading">
+            <ion-spinner *ngIf="isLoading" name="crescent" slot="start"></ion-spinner>
+            <span *ngIf="!isLoading">Crear Cuenta</span>
+            <span *ngIf="isLoading">Creando cuenta...</span>
+            <ion-icon *ngIf="!isLoading" name="arrow-forward" slot="end"></ion-icon>
+          </ion-button>
+        </form>
+      </ion-card-content>
+    </ion-card>
+
+    <!-- Login -->
+    <div class="auth-footer">
+      <ion-text>
+        ¿Ya tienes una cuenta?
+        <ion-button fill="clear" size="small" (click)="goToLogin()" class="login-link">
+          Inicia sesión aquí
+        </ion-button>
+      </ion-text>
+    </div>
+  </div>
+
+  <!-- Toast para notificaciones -->
+  <ion-toast [isOpen]="showToast" [message]="toastMessage" duration="3000" position="bottom"
+    (didDismiss)="showToast = false">
+  </ion-toast>
+</ion-content>

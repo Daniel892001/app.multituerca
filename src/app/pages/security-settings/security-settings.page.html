@@ -1,0 +1,310 @@
+<ion-header [translucent]="true">
+  <ion-toolbar>
+    <ion-buttons slot="start">
+      <ion-back-button (click)="goBack()" defaultHref="/tabs/profile"></ion-back-button>
+    </ion-buttons>
+    <ion-title>Privacidad y Seguridad</ion-title>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content [fullscreen]="true" class="ion-padding">
+  <div *ngIf="currentUser" class="security-content">
+    
+    <!-- Información de Cuenta -->
+    <ion-card class="account-section">
+      <ion-card-content>
+        <div class="section-header">
+          <ion-icon name="person" color="primary"></ion-icon>
+          <h2>Información de Cuenta</h2>
+        </div>
+        
+        <ion-list class="account-list">
+          <ion-item button (click)="editUsername()" class="account-item">
+            <ion-label>
+              <h3>Nombre de Usuario</h3>
+              <p>{{ getCurrentUsername() }}</p>
+            </ion-label>
+            <ion-button fill="clear" slot="end">
+              <ion-icon name="create" slot="icon-only"></ion-icon>
+            </ion-button>
+          </ion-item>
+          
+          <ion-item class="account-item">
+            <ion-label>
+              <h3>Correo Electrónico</h3>
+              <p>{{ currentUser.email }}</p>
+            </ion-label>
+          </ion-item>
+        </ion-list>
+      </ion-card-content>
+    </ion-card>
+
+    <!-- Seguridad -->
+    <ion-card class="security-section">
+      <ion-card-content>
+        <div class="section-header">
+          <ion-icon name="lock-closed" color="warning"></ion-icon>
+          <h2>Seguridad</h2>
+        </div>
+        
+        <ion-list class="security-list">
+          <ion-item button (click)="changePassword()" class="security-item">
+            <ion-label>
+              <h3>Contraseña</h3>
+              <p>••••••••••••</p>
+            </ion-label>
+            <ion-button fill="clear" slot="end" color="warning">
+              <ion-icon name="create" slot="icon-only"></ion-icon>
+            </ion-button>
+          </ion-item>
+        </ion-list>
+      </ion-card-content>
+    </ion-card>
+
+    <!-- Información adicional -->
+    <div class="info-section">
+      <ion-icon name="shield" color="medium"></ion-icon>
+      <p class="info-text">
+        Última actualización: {{ getLastPasswordChange() }}
+      </p>
+    </div>
+
+  </div>
+
+  <!-- Modal de Edición de Nombre de Usuario -->
+  <ion-modal [isOpen]="showUsernameModal" (didDismiss)="closeUsernameModal()">
+    <ng-template>
+      <ion-header>
+        <ion-toolbar>
+          <ion-title>Cambiar Nombre de Usuario</ion-title>
+          <ion-buttons slot="end">
+            <ion-button fill="clear" (click)="closeUsernameModal()" [disabled]="isUpdatingUsername">
+              <ion-icon name="close" slot="icon-only"></ion-icon>
+            </ion-button>
+          </ion-buttons>
+        </ion-toolbar>
+      </ion-header>
+
+      <ion-content class="ion-padding">
+        <div class="username-form">
+          <!-- Usuario Actual -->
+          <div class="current-username-section">
+            <h4>Usuario actual:</h4>
+            <p class="current-username">{{ getCurrentUsername() }}</p>
+          </div>
+
+          <!-- Nuevo Usuario -->
+          <div class="form-group">
+            <ion-item class="username-item">
+              <ion-label position="stacked">Nuevo nombre de usuario *</ion-label>
+              <ion-input
+                [(ngModel)]="newUsername"
+                placeholder="Ingresa tu nuevo nombre de usuario"
+                [class.error]="usernameError"
+                [disabled]="isUpdatingUsername || isCheckingAvailability"
+                (ionBlur)="checkUsernameAvailability()">
+              </ion-input>
+              <ion-spinner 
+                *ngIf="isCheckingAvailability" 
+                name="crescent" 
+                slot="end">
+              </ion-spinner>
+            </ion-item>
+            <div *ngIf="usernameError" class="error-message">
+              {{ usernameError }}
+            </div>
+          </div>
+
+          <!-- Requisitos del nombre de usuario -->
+          <div class="requirements-section">
+            <h4>Requisitos del nombre de usuario:</h4>
+            <div class="requirements-list">
+              <div class="requirement-item">
+                <ion-icon name="ellipse-outline"></ion-icon>
+                <span>3-30 caracteres</span>
+              </div>
+              <div class="requirement-item">
+                <ion-icon name="ellipse-outline"></ion-icon>
+                <span>Solo letras, números y guiones bajos (_)</span>
+              </div>
+              <div class="requirement-item">
+                <ion-icon name="ellipse-outline"></ion-icon>
+                <span>Debe ser único</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </ion-content>
+
+      <!-- Botones de Acción -->
+      <div class="modal-actions">
+        <ion-button 
+          expand="block" 
+          fill="outline" 
+          color="medium"
+          (click)="closeUsernameModal()"
+          [disabled]="isUpdatingUsername">
+          Cancelar
+        </ion-button>
+        
+        <ion-button 
+          expand="block" 
+          fill="solid" 
+          color="primary"
+          (click)="submitUsernameChange()"
+          [disabled]="isUpdatingUsername || isCheckingAvailability || !!usernameError">
+          <ion-spinner *ngIf="isUpdatingUsername" name="crescent"></ion-spinner>
+          <ion-icon *ngIf="!isUpdatingUsername" name="checkmark" slot="start"></ion-icon>
+          <span *ngIf="!isUpdatingUsername">Guardar Cambios</span>
+          <span *ngIf="isUpdatingUsername">Guardando...</span>
+        </ion-button>
+      </div>
+    </ng-template>
+  </ion-modal>
+
+  <!-- Modal de Cambio de Contraseña -->
+  <ion-modal [isOpen]="showPasswordModal" (didDismiss)="closePasswordModal()">
+    <ng-template>
+      <ion-header>
+        <ion-toolbar>
+          <ion-title>Cambiar Contraseña</ion-title>
+          <ion-buttons slot="end">
+            <ion-button fill="clear" (click)="closePasswordModal()" [disabled]="isChangingPassword">
+              <ion-icon name="close" slot="icon-only"></ion-icon>
+            </ion-button>
+          </ion-buttons>
+        </ion-toolbar>
+      </ion-header>
+
+      <ion-content class="ion-padding">
+        <div class="password-form">
+          <!-- Contraseña Actual -->
+          <div class="form-group">
+            <ion-item class="password-item">
+              <ion-label position="stacked">Contraseña Actual *</ion-label>
+              <ion-input
+                [(ngModel)]="currentPassword"
+                [type]="showCurrentPassword ? 'text' : 'password'"
+                placeholder="Ingresa tu contraseña actual"
+                [class.error]="passwordErrors.current"
+                [disabled]="isChangingPassword">
+              </ion-input>
+              <ion-button 
+                fill="clear" 
+                slot="end" 
+                (click)="togglePasswordVisibility('current')"
+                [disabled]="isChangingPassword">
+                <ion-icon [name]="showCurrentPassword ? 'eye-off' : 'eye'" slot="icon-only"></ion-icon>
+              </ion-button>
+            </ion-item>
+            <div *ngIf="passwordErrors.current" class="error-message">
+              {{ passwordErrors.current }}
+            </div>
+          </div>
+
+          <!-- Nueva Contraseña -->
+          <div class="form-group">
+            <ion-item class="password-item">
+              <ion-label position="stacked">Nueva Contraseña *</ion-label>
+              <ion-input
+                [(ngModel)]="newPassword"
+                [type]="showNewPassword ? 'text' : 'password'"
+                placeholder="Ingresa tu nueva contraseña"
+                [class.error]="passwordErrors.new"
+                [disabled]="isChangingPassword">
+              </ion-input>
+              <ion-button 
+                fill="clear" 
+                slot="end" 
+                (click)="togglePasswordVisibility('new')"
+                [disabled]="isChangingPassword">
+                <ion-icon [name]="showNewPassword ? 'eye-off' : 'eye'" slot="icon-only"></ion-icon>
+              </ion-button>
+            </ion-item>
+            <div *ngIf="passwordErrors.new" class="error-message">
+              {{ passwordErrors.new }}
+            </div>
+          </div>
+
+          <!-- Confirmar Contraseña -->
+          <div class="form-group">
+            <ion-item class="password-item">
+              <ion-label position="stacked">Confirmar Nueva Contraseña *</ion-label>
+              <ion-input
+                [(ngModel)]="confirmPassword"
+                [type]="showConfirmPassword ? 'text' : 'password'"
+                placeholder="Confirma tu nueva contraseña"
+                [class.error]="passwordErrors.confirm"
+                [disabled]="isChangingPassword">
+              </ion-input>
+              <ion-button 
+                fill="clear" 
+                slot="end" 
+                (click)="togglePasswordVisibility('confirm')"
+                [disabled]="isChangingPassword">
+                <ion-icon [name]="showConfirmPassword ? 'eye-off' : 'eye'" slot="icon-only"></ion-icon>
+              </ion-button>
+            </ion-item>
+            <div *ngIf="passwordErrors.confirm" class="error-message">
+              {{ passwordErrors.confirm }}
+            </div>
+          </div>
+
+          <!-- Requisitos de Contraseña -->
+          <div class="requirements-section">
+            <h4>Requisitos de la contraseña:</h4>
+            <div class="requirements-list">
+              <div 
+                *ngFor="let req of getPasswordRequirements()" 
+                class="requirement-item"
+                [class.met]="req.met">
+                <ion-icon [name]="req.met ? 'checkmark-circle' : 'ellipse-outline'"></ion-icon>
+                <span>{{ req.text }}</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Advertencia -->
+          <div class="warning-section">
+            <ion-icon name="shield" color="warning"></ion-icon>
+            <p>Al cambiar tu contraseña, cerrarás sesión automáticamente y deberás iniciar sesión nuevamente.</p>
+          </div>
+        </div>
+      </ion-content>
+
+      <!-- Botones de Acción -->
+      <div class="modal-actions">
+        <ion-button 
+          expand="block" 
+          fill="outline" 
+          color="medium"
+          (click)="closePasswordModal()"
+          [disabled]="isChangingPassword">
+          Cancelar
+        </ion-button>
+        
+        <ion-button 
+          expand="block" 
+          fill="solid" 
+          color="primary"
+          (click)="submitPasswordChange()"
+          [disabled]="isChangingPassword">
+          <ion-spinner *ngIf="isChangingPassword" name="crescent"></ion-spinner>
+          <ion-icon *ngIf="!isChangingPassword" name="checkmark" slot="start"></ion-icon>
+          <span *ngIf="!isChangingPassword">Cambiar Contraseña</span>
+          <span *ngIf="isChangingPassword">Cambiando...</span>
+        </ion-button>
+      </div>
+    </ng-template>
+  </ion-modal>
+
+  <!-- Toast para feedback -->
+  <ion-toast
+    [isOpen]="showToast"
+    [message]="toastMessage"
+    [duration]="3000"
+    [color]="toastColor"
+    position="top"
+    (didDismiss)="onToastDismiss()">
+  </ion-toast>
+</ion-content>

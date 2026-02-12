@@ -1,0 +1,107 @@
+<ion-header [translucent]="true">
+  <ion-toolbar class="custom-toolbar">
+    <ion-buttons slot="start">
+      <ion-back-button defaultHref="/home"></ion-back-button>
+    </ion-buttons>
+    <ion-title class="app-title">
+      <strong>{{ categoryName || 'Catálogo' }}</strong>
+    </ion-title>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content [fullscreen]="true" class="catalog-content">
+  <!-- Header con búsqueda -->
+  <div class="search-section">
+    <ion-searchbar 
+      [(ngModel)]="searchTerm"
+      (ionInput)="onSearchChange($event)"
+      (ionClear)="searchTerm = ''"
+      (keyup.enter)="performSearch()"
+      placeholder="Buscar en {{ categoryName || 'catálogo' }}..."
+      class="custom-searchbar">
+    </ion-searchbar>
+  </div>
+
+  <!-- Filtros -->
+  <div class="filters-section" *ngIf="!isLoading">
+    <ion-chip color="primary" *ngIf="categoryName">
+      <ion-icon name="funnel"></ion-icon>
+      <ion-label>{{ categoryName }}</ion-label>
+      <ion-icon name="close" (click)="clearCategoryFilter()"></ion-icon>
+    </ion-chip>
+  </div>
+
+  <!-- Loading -->
+  <div class="loading-section" *ngIf="isLoading">
+    <ion-spinner name="crescent"></ion-spinner>
+    <p>Cargando productos...</p>
+  </div>
+
+  <!-- Lista de productos -->
+  <div class="products-grid" *ngIf="!isLoading && products.length > 0">
+    <ion-card *ngFor="let product of products" class="product-card" (click)="viewProduct(product.id)">
+      <div class="product-image">
+        <img [src]="product.images[0] || 'assets/images/placeholder.svg'" [alt]="product.name" 
+             (error)="onImageError($event)"
+             (load)="onImageLoad($event)"
+             [style.display]="'block'">
+        <ion-badge *ngIf="product.stock < 10 && product.stock > 0" color="warning" class="stock-badge">
+          Pocas unidades
+        </ion-badge>
+        <ion-badge *ngIf="product.stock === 0" color="danger" class="stock-badge">
+          Agotado
+        </ion-badge>
+      </div>
+      <ion-card-content>
+        <h4 class="product-name">{{ product.name }}</h4>
+        <p class="product-description">{{ product.description }}</p>
+        <p class="product-sku">SKU: {{ product.partNumber }}</p>
+        <div class="product-footer">
+          <div class="price">
+            <span class="currency">$</span>
+            <span class="amount">{{ product.price | number:'1.2-2' }}</span>
+          </div>
+          <ion-button 
+            fill="solid" 
+            size="small" 
+            color="primary"
+            [disabled]="product.stock === 0"
+            (click)="addToCart(product, $event)">
+            {{ product.stock === 0 ? 'Agotado' : 'Agregar' }}
+          </ion-button>
+        </div>
+      </ion-card-content>
+    </ion-card>
+  </div>
+
+  <!-- Sin resultados -->
+  <div class="no-results" *ngIf="!isLoading && products.length === 0">
+    <ion-icon name="search" size="large"></ion-icon>
+    <h3>No se encontraron productos</h3>
+    <p>{{ searchTerm ? 'Intenta con otros términos de búsqueda' : 'No hay productos en esta categoría' }}</p>
+    <ion-button fill="outline" (click)="clearFilters()">
+      Limpiar filtros
+    </ion-button>
+  </div>
+
+  <!-- Paginación -->
+  <div class="pagination-section" *ngIf="!isLoading && products.length > 0 && totalPages > 1">
+    <ion-button 
+      fill="outline" 
+      [disabled]="currentPage === 1"
+      (click)="loadPage(currentPage - 1)">
+      Anterior
+    </ion-button>
+    
+    <span class="page-info">
+      Página {{ currentPage }} de {{ totalPages }}
+    </span>
+    
+    <ion-button 
+      fill="outline" 
+      [disabled]="currentPage === totalPages"
+      (click)="loadPage(currentPage + 1)">
+      Siguiente
+    </ion-button>
+  </div>
+</ion-content>

@@ -1,0 +1,170 @@
+<ion-header [translucent]="true">
+  <ion-toolbar class="custom-toolbar">
+    <ion-buttons slot="start">
+      <ion-back-button defaultHref="/cart"></ion-back-button>
+    </ion-buttons>
+    <ion-title>Finalizar Compra</ion-title>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content [fullscreen]="true">
+  <!-- Indicador de pasos -->
+  <div class="steps-indicator">
+    <div class="step" [class.active]="currentStep === 'shipping'" [class.completed]="currentStep === 'review'">
+      <div class="step-number">1</div>
+      <span>Envío</span>
+    </div>
+    <div class="step-line" [class.completed]="currentStep === 'review'"></div>
+    <div class="step" [class.active]="currentStep === 'review'">
+      <div class="step-number">2</div>
+      <span>Revisar</span>
+    </div>
+  </div>
+
+  <!-- Paso 1: Información de envío -->
+  <div *ngIf="currentStep === 'shipping'" class="step-content">
+    <ion-card>
+      <ion-card-content>
+        <div class="section-header">
+          <ion-icon name="location" color="primary"></ion-icon>
+          <h3>Dirección de Envío</h3>
+        </div>
+
+        <ion-item class="form-item">
+          <ion-label position="stacked">Dirección</ion-label>
+          <ion-input 
+            [(ngModel)]="shippingAddress.street"
+            placeholder="Calle y número"
+            required>
+          </ion-input>
+        </ion-item>
+
+        <ion-grid>
+          <ion-row>
+            <ion-col size="8">
+              <ion-item class="form-item">
+                <ion-label position="stacked">Ciudad</ion-label>
+                <ion-input 
+                  [(ngModel)]="shippingAddress.city"
+                  placeholder="Ciudad"
+                  required>
+                </ion-input>
+              </ion-item>
+            </ion-col>
+            <ion-col size="4">
+              <ion-item class="form-item">
+                <ion-label position="stacked">Fecha</ion-label>
+                <ion-input 
+                  [(ngModel)]="shippingAddress.zipCode"
+                  placeholder="DD/MM/AAAA"
+                  type="date"
+                  required>
+                </ion-input>
+              </ion-item>
+            </ion-col>
+          </ion-row>
+        </ion-grid>
+
+        <ion-item class="form-item">
+          <ion-label position="stacked">Método de Pago</ion-label>
+          <ion-select [(ngModel)]="paymentMethod" placeholder="Selecciona método de pago">
+            <ion-select-option value="transferencia">Transferencia Bancaria</ion-select-option>
+            <ion-select-option value="efectivo">Pago en Efectivo</ion-select-option>
+          </ion-select>
+        </ion-item>
+      </ion-card-content>
+    </ion-card>
+  </div>
+
+  <!-- Paso 2: Revisar pedido -->
+  <div *ngIf="currentStep === 'review'" class="step-content">
+    <!-- Resumen del pedido -->
+    <ion-card>
+      <ion-card-content>
+        <h3>Resumen del Pedido</h3>
+        
+        <div class="order-summary">
+          <div class="summary-section">
+            <h4>Productos</h4>
+            <div *ngFor="let item of cartItems$ | async" class="order-item">
+              <span class="item-name">{{ item.product.name }} x{{ item.quantity }}</span>
+              <span class="item-price">${{ (item.product.price * item.quantity) | number:'1.2-2' }}</span>
+            </div>
+          </div>
+
+          <div class="summary-section">
+            <h4>Envío</h4>
+            <div class="shipping-info">
+              <p>{{ shippingAddress.street }}</p>
+              <p>{{ shippingAddress.city }}, {{ shippingAddress.state }} {{ shippingAddress.zipCode }}</p>
+              <p>{{ shippingAddress.country }}</p>
+            </div>
+          </div>
+
+          <div class="summary-section">
+            <h4>Pago</h4>
+            <p *ngIf="paymentMethod === 'transferencia'">Transferencia Bancaria</p>
+            <p *ngIf="paymentMethod === 'efectivo'">Pago en Efectivo</p>
+          </div>
+
+          <div class="total-section">
+            <div class="total-row">
+              <span>Subtotal:</span>
+              <span>${{ (cartTotal$ | async) | number:'1.2-2' }}</span>
+            </div>
+            <div class="total-row">
+              <span>Envío:</span>
+              <span>${{ getShippingCost() | number:'1.2-2' }}</span>
+            </div>
+            <div class="total-row final-total">
+              <span><strong>Total:</strong></span>
+              <span><strong>${{ getTotalWithShipping((cartTotal$ | async) || 0) | number:'1.2-2' }}</strong></span>
+            </div>
+          </div>
+        </div>
+      </ion-card-content>
+    </ion-card>
+  </div>
+
+  <!-- Botones de navegación -->
+  <div class="navigation-buttons">
+    <ion-button 
+      *ngIf="currentStep !== 'shipping'"
+      expand="block" 
+      fill="outline" 
+      (click)="previousStep()"
+      [disabled]="isProcessing">
+      Anterior
+    </ion-button>
+
+    <ion-button 
+      *ngIf="currentStep !== 'review'"
+      expand="block" 
+      fill="solid" 
+      color="primary"
+      (click)="nextStep()">
+      Continuar
+    </ion-button>
+
+    <ion-button 
+      *ngIf="currentStep === 'review'"
+      expand="block" 
+      fill="solid" 
+      color="primary"
+      (click)="processOrder()"
+      [disabled]="isProcessing">
+      <ion-spinner *ngIf="isProcessing" name="crescent" slot="start"></ion-spinner>
+      <span *ngIf="!isProcessing">Confirmar Pedido</span>
+      <span *ngIf="isProcessing">Procesando...</span>
+    </ion-button>
+  </div>
+
+  <!-- Toast para notificaciones -->
+  <ion-toast
+    [isOpen]="showToast"
+    [message]="toastMessage"
+    duration="4000"
+    position="top"
+    (didDismiss)="onToastDismiss()">
+  </ion-toast>
+</ion-content>

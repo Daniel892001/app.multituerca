@@ -1,0 +1,161 @@
+<ion-header [translucent]="true">
+  <ion-toolbar class="custom-toolbar">
+    <ion-buttons slot="start">
+      <ion-back-button defaultHref="/tabs/profile"></ion-back-button>
+    </ion-buttons>
+    <ion-title>Mis Pedidos</ion-title>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content [fullscreen]="true">
+  <ion-refresher slot="fixed" (ionRefresh)="doRefresh($event)">
+    <ion-refresher-content></ion-refresher-content>
+  </ion-refresher>
+
+  <!-- Filtros por estado -->
+  <div class="filters-section">
+    <ion-segment [(ngModel)]="selectedStatus" (ionChange)="onStatusChange()" class="status-segment">
+      <ion-segment-button value="all">
+        <ion-label>
+          Todos
+          <ion-badge color="medium">{{ getOrderCount('all') }}</ion-badge>
+        </ion-label>
+      </ion-segment-button>
+      
+      <ion-segment-button value="pending">
+        <ion-label>
+          Pendientes
+          <ion-badge color="warning">{{ getOrderCount('pending') }}</ion-badge>
+        </ion-label>
+      </ion-segment-button>
+      
+      <ion-segment-button value="shipped">
+        <ion-label>
+          Enviados
+          <ion-badge color="secondary">{{ getOrderCount('shipped') }}</ion-badge>
+        </ion-label>
+      </ion-segment-button>
+      
+      <ion-segment-button value="delivered">
+        <ion-label>
+          Entregados
+          <ion-badge color="success">{{ getOrderCount('delivered') }}</ion-badge>
+        </ion-label>
+      </ion-segment-button>
+    </ion-segment>
+  </div>
+
+  <!-- Estado de carga -->
+  <div *ngIf="isLoading" class="loading-state">
+    <ion-spinner name="crescent"></ion-spinner>
+    <p>Cargando pedidos...</p>
+  </div>
+
+  <!-- Mensaje de error -->
+  <div *ngIf="errorMessage && !isLoading" class="error-state">
+    <ion-icon name="alert-circle" size="large" color="danger"></ion-icon>
+    <h3>Error al cargar pedidos</h3>
+    <p>{{ errorMessage }}</p>
+    <ion-button fill="outline" color="primary" (click)="loadOrders()">
+      <ion-icon name="refresh" slot="start"></ion-icon>
+      Reintentar
+    </ion-button>
+  </div>
+
+  <!-- Lista de pedidos -->
+  <div class="orders-list" *ngIf="filteredOrders.length > 0 && !isLoading && !errorMessage">
+    <ion-card *ngFor="let order of filteredOrders" class="order-card">
+      <ion-card-content>
+        <div class="order-header">
+          <div class="order-info">
+            <h3 class="order-id">Pedido {{ order.id }}</h3>
+            <p class="order-date">{{ formatDate(order.createdAt) }}</p>
+          </div>
+          <ion-badge [color]="getStatusInfo(order.status).color" class="status-badge">
+            <ion-icon [name]="getStatusInfo(order.status).icon" slot="start"></ion-icon>
+            {{ getStatusInfo(order.status).text }}
+          </ion-badge>
+        </div>
+
+        <div class="order-details">
+          <div class="detail-row">
+            <span class="label">Total:</span>
+            <span class="value total-amount">${{ order.total | number:'1.2-2' }}</span>
+          </div>
+          
+          <div class="detail-row">
+            <span class="label">Pago:</span>
+            <span class="value">{{ order.paymentMethod }}</span>
+          </div>
+          
+          <div class="detail-row">
+            <span class="label">Envío:</span>
+            <span class="value">{{ order.shippingAddress.city }}, {{ order.shippingAddress.state }}</span>
+          </div>
+        </div>
+
+        <div class="order-actions">
+          <ion-button 
+            fill="clear" 
+            size="small" 
+            (click)="viewOrderDetail(order.id || order.orderNumber || 'unknown')"
+            class="action-button">
+            <ion-icon name="eye" slot="start"></ion-icon>
+            Ver Detalle
+          </ion-button>
+
+          <ion-button 
+            *ngIf="order.status === 'shipped'"
+            fill="clear" 
+            size="small" 
+            color="secondary"
+            (click)="trackOrder(order.id || order.orderNumber || 'unknown')"
+            class="action-button">
+            <ion-icon name="truck" slot="start"></ion-icon>
+            Rastrear
+          </ion-button>
+
+          <ion-button 
+            *ngIf="order.status === 'delivered'"
+            fill="clear" 
+            size="small" 
+            color="primary"
+            (click)="reorderItems(order.id || order.orderNumber || 'unknown')"
+            class="action-button">
+            <ion-icon name="refresh" slot="start"></ion-icon>
+            Reordenar
+          </ion-button>
+        </div>
+      </ion-card-content>
+    </ion-card>
+  </div>
+
+  <!-- Estado vacío -->
+  <div *ngIf="filteredOrders.length === 0" class="empty-state">
+    <div class="empty-content">
+      <ion-icon name="receipt" size="large" class="empty-icon"></ion-icon>
+      <h3>No hay pedidos</h3>
+      <p *ngIf="selectedStatus === 'all'">Aún no has realizado ningún pedido</p>
+      <p *ngIf="selectedStatus !== 'all'">No tienes pedidos con estado "{{ getStatusInfo(selectedStatus).text }}"</p>
+      
+      <ion-button 
+        *ngIf="selectedStatus === 'all'"
+        expand="block" 
+        fill="solid" 
+        color="primary"
+        routerLink="/tabs/catalog"
+        class="shop-button">
+        <ion-icon name="storefront" slot="start"></ion-icon>
+        Explorar Catálogo
+      </ion-button>
+    </div>
+  </div>
+
+  <!-- Información adicional -->
+  <div class="info-section" *ngIf="filteredOrders.length > 0">
+    <ion-note>
+      <p><strong>¿Necesitas ayuda?</strong></p>
+      <p>Si tienes alguna pregunta sobre tus pedidos, contáctanos al (55) 1234-5678 o envía un email a soporte@mundituerca.com</p>
+    </ion-note>
+  </div>
+</ion-content>

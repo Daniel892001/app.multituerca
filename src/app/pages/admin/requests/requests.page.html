@@ -1,0 +1,141 @@
+<ion-header [translucent]="true">
+  <ion-toolbar class="custom-toolbar">
+    <ion-buttons slot="start">
+      <ion-back-button defaultHref="/profile"></ion-back-button>
+    </ion-buttons>
+    <ion-title>Solicitudes de Registro</ion-title>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content [fullscreen]="true">
+  <!-- Loading state -->
+  <div *ngIf="isLoading" class="loading-container">
+    <ion-spinner name="crescent"></ion-spinner>
+    <p>Cargando solicitudes...</p>
+  </div>
+
+  <!-- Empty state -->
+  <div *ngIf="!isLoading && requests.length === 0" class="empty-state">
+    <ion-icon name="people-outline" size="large"></ion-icon>
+    <h2>No hay solicitudes pendientes</h2>
+    <p>Todas las solicitudes de registro han sido procesadas.</p>
+  </div>
+
+  <!-- Requests list -->
+  <div *ngIf="!isLoading && requests.length > 0">
+    <ion-card *ngFor="let request of requests" class="request-card">
+      <ion-card-content>
+        <div class="request-header">
+          <div class="user-info">
+            <ion-avatar class="user-avatar">
+              <div class="avatar-initials">{{ getInitials(request.Nombre, request.Apellido) }}</div>
+            </ion-avatar>
+            <div class="user-details">
+              <h3 class="user-name">{{ request.Nombre }} {{ request.Apellido }}</h3>
+              <p class="user-email">{{ request.Email }}</p>
+              <ion-badge [color]="getRoleBadgeColor(request.RequestedRole)" class="role-badge">
+                {{ getRoleDisplayName(request.RequestedRole) }}
+              </ion-badge>
+            </div>
+          </div>
+          <div class="request-date">
+            <p class="date-text">{{ formatDate(request.RequestedAt) }}</p>
+          </div>
+        </div>
+
+        <!-- Contact info -->
+        <div class="contact-info" *ngIf="request.Telefono || request.Direccion">
+          <div class="contact-item" *ngIf="request.Telefono">
+            <ion-icon name="call" color="medium"></ion-icon>
+            <span>{{ request.Telefono }}</span>
+          </div>
+          <div class="contact-item" *ngIf="request.Direccion">
+            <ion-icon name="location" color="medium"></ion-icon>
+            <span>{{ request.Direccion }}</span>
+          </div>
+        </div>
+
+        <!-- Justification for employee requests -->
+        <div class="justification" *ngIf="request.RequestedRole === 'empleado' && request.Justification">
+          <h4>Justificación:</h4>
+          <p>{{ request.Justification }}</p>
+        </div>
+
+        <!-- Action buttons -->
+        <div class="action-buttons">
+          <ion-button 
+            expand="block" 
+            fill="solid" 
+            color="success" 
+            (click)="approveRequest(request)"
+            [disabled]="processingRequest === request.RequestID">
+            <ion-icon name="checkmark" slot="start"></ion-icon>
+            Aprobar
+          </ion-button>
+          
+          <ion-button 
+            expand="block" 
+            fill="outline" 
+            color="danger" 
+            (click)="showRejectModal(request)"
+            [disabled]="processingRequest === request.RequestID">
+            <ion-icon name="close" slot="start"></ion-icon>
+            Rechazar
+          </ion-button>
+        </div>
+      </ion-card-content>
+    </ion-card>
+  </div>
+
+  <!-- Reject modal -->
+  <ion-modal [isOpen]="showRejectDialog" (didDismiss)="closeRejectModal()">
+    <ng-template>
+      <ion-header>
+        <ion-toolbar>
+          <ion-title>Rechazar Solicitud</ion-title>
+          <ion-buttons slot="end">
+            <ion-button (click)="closeRejectModal()">
+              <ion-icon name="close"></ion-icon>
+            </ion-button>
+          </ion-buttons>
+        </ion-toolbar>
+      </ion-header>
+      <ion-content class="ion-padding">
+        <div *ngIf="selectedRequest">
+          <h3>¿Rechazar solicitud de {{ selectedRequest.Nombre }} {{ selectedRequest.Apellido }}?</h3>
+          
+          <ion-item>
+            <ion-label position="stacked">Comentarios (opcional)</ion-label>
+            <ion-textarea 
+              [(ngModel)]="rejectComments" 
+              placeholder="Razón del rechazo..."
+              rows="3">
+            </ion-textarea>
+          </ion-item>
+          
+          <div class="modal-buttons">
+            <ion-button expand="block" fill="outline" (click)="closeRejectModal()">
+              Cancelar
+            </ion-button>
+            <ion-button 
+              expand="block" 
+              color="danger" 
+              (click)="confirmRejectRequest()"
+              [disabled]="processingRequest === selectedRequest.RequestID">
+              Rechazar Solicitud
+            </ion-button>
+          </div>
+        </div>
+      </ion-content>
+    </ng-template>
+  </ion-modal>
+
+  <!-- Success/Error alerts -->
+  <ion-alert
+    [isOpen]="showAlert"
+    [header]="alertHeader"
+    [message]="alertMessage"
+    [buttons]="['OK']"
+    (didDismiss)="showAlert = false">
+  </ion-alert>
+</ion-content>

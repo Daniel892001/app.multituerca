@@ -1,0 +1,159 @@
+ion-card {
+  margin: 16px 0;
+  border-radius: 12px;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+  
+  h3 {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin: 0 0 16px 0;
+    font-weight: 600;
+    color: var(--ion-color-dark);
+    
+    ion-icon {
+      font-size: 1.2em;
+    }
+  }
+}
+
+ion-item {
+  --padding-start: 0;
+  --inner-padding-end: 0;
+  margin-bottom: 8px;
+  
+  ion-label {
+    font-weight: 600;
+    color: var(--ion-color-dark);
+  }
+  
+  &.ion-invalid {
+    --border-color: var(--ion-color-danger);
+    --highlight-color: var(--ion-color-danger);
+  }
+}
+
+.error-message {
+  color: var(--ion-color-danger);
+  font-size: 0.8rem;
+  margin-top: 4px;
+  padding-left: 16px;
+}
+
+.image-upload-section {
+  text-align: center;
+  
+  .image-preview {
+    margin: 16px 0;
+    
+    img {
+      max-width: 200px;
+      max-height: 200px;
+      border-radius: 8px;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+      object-fit: cover;
+    }
+  }
+  
+  .image-help-text {
+    font-size: 0.8rem;
+    color: var(--ion-color-medium);
+    margin-top: 8px;
+    margin-bottom: 0;
+  }
+}
+
+.action-buttons {
+  margin: 24px 0 16px 0;
+  
+  ion-button {
+    margin-bottom: 12px;
+    height: 48px;
+    font-weight: 600;
+    
+    ion-spinner {
+      margin-right: 8px;
+    }
+  }
+}
+
+// Estilos para formularios reactivos
+.ng-invalid.ng-touched {
+  --border-color: var(--ion-color-danger);
+  --highlight-color: var(--ion-color-danger);
+}
+
+.ng-valid.ng-touched {
+  --border-color: var(--ion-color-success);
+  --highlight-color: var(--ion-color-success);
+}
+
+// Responsive design
+@media (max-width: 768px) {
+  ion-card {
+    margin: 12px 0;
+  }
+  
+  .image-preview img {
+    max-width: 150px;
+    max-height: 150px;
+  }
+}
+
+// Animaciones
+ion-card {
+  animation: slideInUp 0.3s ease-out;
+}
+
+@keyframes slideInUp {
+  from {
+    opacity: 0;
+    transform: translateY(20px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+// Estilos para checkboxes
+ion-checkbox {
+  --size: 20px;
+  --checkmark-color: white;
+  --border-radius: 4px;
+}
+
+// Mejoras visuales para selects
+ion-select {
+  --placeholder-color: var(--ion-color-medium);
+  --placeholder-opacity: 0.7;
+}
+
+// Estilos para inputs numéricos
+ion-input[type="number"] {
+  text-align: right;
+}
+
+// Estilos globales para el modal
+.product-form-modal {
+  --width: 90%;
+  --max-width: 600px;
+  --height: 90%;
+  --max-height: 800px;
+  --border-radius: 16px;
+}
+
+// Responsive para tablets y desktop
+@media (min-width: 768px) {
+  .product-form-modal {
+    --width: 70%;
+    --max-width: 700px;
+  }
+}
+
+@media (min-width: 1024px) {
+  .product-form-modal {
+    --width: 60%;
+    --max-width: 800px;
+  }
+}
